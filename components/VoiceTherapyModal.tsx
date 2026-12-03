@@ -226,7 +226,7 @@ export const VoiceTherapyModal: React.FC<VoiceTherapyModalProps> = ({
       await audio.play();
     } catch (err: any) {
       if (speakId !== currentSpeakIdRef.current) return;
-      console.warn('[VoiceTherapy] Server TTS error, activating Web Speech fallback:', err.message);
+      console.warn('[VoiceTherapy] Phonon TTS unavailable, using Web Speech fallback:', err.message);
 
       // Fallback a Web Speech nativo
       if ('speechSynthesis' in window) {
@@ -234,7 +234,7 @@ export const VoiceTherapyModal: React.FC<VoiceTherapyModalProps> = ({
           window.speechSynthesis.cancel();
           const utterance = new SpeechSynthesisUtterance(text);
           utterance.lang = 'es-ES';
-          utterance.rate = 0.92;
+          utterance.rate = 1;
           utterance.pitch = 0.96;
           setVoiceState('speaking');
 
