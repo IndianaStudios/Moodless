@@ -340,6 +340,11 @@ Tu respuesta será leída en voz alta por un sintetizador de voz, por lo que tu 
    * Inicializa la instancia de Phonon TTS con el modelo Phonon 40M Multilingual
    * servido 100% desde archivos locales en /models/phonon-40m/ y /voices/
    * sin dependencias de red externas ni tokens en runtime.
+   *
+   * `device: 'auto'` usa WebGPU cuando el navegador ofrece un adaptador de
+   * hardware y los pesos son q8 en GGUF (es nuestro caso); si no, cae a CPU
+   * sin fallar. WebGPU no necesita aislamiento de origen, así que las
+   * cabeceras actuales de vercel.json siguen siendo válidas.
    */
   public async getPhonon(): Promise<any> {
     if (this.phononInstance) return this.phononInstance;
@@ -365,16 +370,21 @@ Tu respuesta será leída en voz alta por un sintetizador de voz, por lo que tu 
           defaultVoice: VoiceTherapyService.DEFAULT_SPANISH_VOICE,
         };
 
-        console.log('[VoiceTherapyService] Cargando Phonon 40M Multilingual 100% local en CPU con voces de España...');
+        console.log('[VoiceTherapyService] Cargando Phonon 40M Multilingual 100% local (GPU automática si está disponible, si no CPU) con voces de España...');
         const instance = await PhononTTS.load({
           model: phonon40mLocal,
           lang: 'es',
           quant: 'q8',
-          device: 'cpu',
+          device: 'auto',
           voices: ['alicia-es'],
         });
         this.phononInstance = instance;
-        console.log('[VoiceTherapyService] ✅ Phonon 40M Multilingual cargado 100% local en CPU con voz Alicia (es-ES)');
+        // Útil para comprobar en el móvil si se está usando GPU y con cuántos hilos.
+        console.log(
+          '[VoiceTherapyService] ✅ Phonon 40M Multilingual cargado 100% local. ' +
+          `device=${instance.device} (${instance.deviceReason}), threads=${instance.threads}, ` +
+          `idiomas=${(instance.languages || []).join(',')}, voces=${(instance.voices || []).join(',')}`,
+        );
         return instance;
       })().catch((err) => {
         this.phononInitPromise = null;
