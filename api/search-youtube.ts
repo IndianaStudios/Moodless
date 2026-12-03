@@ -16,7 +16,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       authUser = await verifyAuth(req);
     } catch (authError: any) {
       console.error('verifyAuth threw:', authError?.message);
-      return res.status(500).json({ error: `Auth init failed: ${authError?.message}` });
+      return res.status(500).json({ error: 'Auth service unavailable' });
     }
     if (!authUser || 'error' in authUser) {
       return res.status(401).json({ error: 'Unauthorized' });

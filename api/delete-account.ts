@@ -43,7 +43,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     // Eliminar los contadores de cuota asociados al usuario, sin tocar los
     // contadores globales de tickets que preservan la secuencia de IDs.
-    const rateLimitKeys = ['ticket', 'ai', 'youtube', 'email'];
+    // Incluimos TODOS los prefijos usados por los endpoints (incluidos los
+    // de voz y exportación): si no, quedarían rastros del uid ya borrado.
+    const rateLimitKeys = [
+      'ticket', 'ai', 'youtube', 'email', 'reply', 'welcome',
+      'stt', 'tts', 'export',
+    ];
     const writer = db.bulkWriter();
     rateLimitKeys.forEach((key) => writer.delete(db.collection('_rate_limits').doc(`${key}:${authUser.uid}`)));
     await writer.close();

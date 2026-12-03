@@ -41,11 +41,15 @@ export class GroqProvider implements AIProvider {
     const maxTokens = req.maxTokens ?? (req.jsonMode ? 1500 : 1000);
     const temperature = req.temperature ?? 0.6;
 
+    const userPrompt = req.jsonMode && !req.prompt.toLowerCase().includes('json')
+      ? `${req.prompt}\n\nIMPORTANT: Respond ONLY with a valid JSON object matching the requested schema.`
+      : req.prompt;
+
     const body: any = {
       model: effectiveModel,
       messages: [
         ...(req.systemPrompt ? [{ role: 'system', content: req.systemPrompt }] : []),
-        { role: 'user', content: req.prompt },
+        { role: 'user', content: userPrompt },
       ],
       temperature,
       max_tokens: maxTokens,

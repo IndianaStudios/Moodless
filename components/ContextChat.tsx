@@ -2,9 +2,15 @@ import React, { useState, useRef, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { X, Send, Mic, Sparkles, Loader2, MessageCircle } from 'lucide-react';
 import { analyzeEmotionalContext, summarizeChatHistory } from '../services/geminiService';
+import { EMOTIONAL_PALETTE } from '../constants';
+import { MoodEntry } from '../types';
+import { format } from 'date-fns';
+import { es } from 'date-fns/locale';
 import { db } from '../services/firebase';
 import { collection, addDoc, serverTimestamp, query, orderBy, getDocs } from 'firebase/firestore';
 import ModalShell from './ModalShell';
+import { detectCrisis, CRISIS_SPOKEN_MESSAGE } from '../services/crisisDetection';
+import CrisisSupportModal from './CrisisSupportModal';
 
 interface Message {
   role: 'user' | 'ai';
@@ -20,12 +26,39 @@ const RECENT_TURNS_TO_KEEP = 8;
 interface ContextChatProps {
   userId: string;
   onClose: () => void;
+  onOpenVoiceMode?: () => void;
+  initialEntry?: MoodEntry | null;
 }
 
-const ContextChat: React.FC<ContextChatProps> = ({ userId, onClose }) => {
-  const [messages, setMessages] = useState<Message[]>([
+/** Mensaje inicial: genérico, o anclado a la entrada del diario consultada. */
+const buildInitialMessages = (entry?: MoodEntry | null): Message[] => {
+  const generic: Message[] = [
     { role: 'ai', text: 'Hola, ¿qué ha pasado hoy? Cuéntame un poco para entender mejor cómo te sientes.' },
-  ]);
+  ];
+  if (!entry) return generic;
+  try {
+    const palette = EMOTIONAL_PALETTE.find((p) => p.category === entry.category);
+    const label = palette?.label || 'Emoción';
+    const rawDate = entry.date.includes('T') ? entry.date : `${entry.date}T12:00:00`;
+    const day = format(new Date(rawDate), "EEEE, d 'de' MMMM", { locale: es });
+    const pct = Math.round((entry.intensity || 0.5) * 100);
+    let quote = '';
+    if (entry.report && typeof entry.report === 'string') {
+      const m = entry.report.match(/"explanation"\s*:\s*"([^"]+)"/);
+      const text = (m ? m[1] : entry.report).replace(/^\{.*\}|["']/g, '').trim();
+      if (text) quote = ` Registraste: "${text.slice(0, 140)}${text.length > 140 ? '…' : ''}"`;
+    }
+    return [{
+      role: 'ai',
+      text: `Veo tu registro del ${day}: ${label} · intensidad ${pct}%.${quote} ¿Qué te gustaría explorar de ese día?`,
+    }];
+  } catch {
+    return generic;
+  }
+};
+
+const ContextChat: React.FC<ContextChatProps> = ({ userId, onClose, onOpenVoiceMode, initialEntry }) => {
+  const [messages, setMessages] = useState<Message[]>(() => buildInitialMessages(initialEntry));
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [isListening, setIsListening] = useState(false);
@@ -34,6 +67,7 @@ const ContextChat: React.FC<ContextChatProps> = ({ userId, onClose }) => {
   // Lo regeneramos solo cuando es estrictamente necesario (ver handleSend).
   const [historySummary, setHistorySummary] = useState('');
   const [summarizing, setSummarizing] = useState(false);
+  const [crisisOpen, setCrisisOpen] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const startListening = () => {
@@ -97,6 +131,15 @@ const ContextChat: React.FC<ContextChatProps> = ({ userId, onClose }) => {
     setLoading(true);
 
     try {
+      // Protocolo de crisis: se evalua LOCALMENTE, antes de enviar nada al
+      // modelo. Si hay riesgo alto, la IA no interviene: responde el sistema.
+      const crisis = detectCrisis(userText);
+      if (crisis.severity === 'high') {
+        setMessages((prev) => [...prev, { role: 'ai', text: CRISIS_SPOKEN_MESSAGE }]);
+        setCrisisOpen(true);
+        return;
+      }
+
       // Construir historial EXCLUYENDO el mensaje que acabamos de añadir
       // (lo pasamos aparte como "última intervención" para que el modelo
       // entienda claramente qué es lo nuevo vs el contexto previo).
@@ -165,9 +208,8 @@ const ContextChat: React.FC<ContextChatProps> = ({ userId, onClose }) => {
   };
 
   return (
-    <ModalShell open ariaLabel="Contexto emocional" zClass="z-[110]" variant="plain">
-      <div className="app-sheet flex max-w-lg flex-col h-[88dvh]">
-        <div className="app-sheet-handle" />
+    <ModalShell open onClose={onClose} ariaLabel="Contexto emocional" zClass="z-[110]" variant="plain">
+      <div className="app-sheet material-thick flex max-w-lg flex-col h-[88dvh]">
 
         <div className="p-5 border-b border-white/[0.06] flex items-center justify-between apple-vibrancy">
           <div className="flex items-center gap-3">
@@ -179,14 +221,28 @@ const ContextChat: React.FC<ContextChatProps> = ({ userId, onClose }) => {
               <p className="app-text-meta">Asistente IA</p>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="app-icon-button h-9 w-9"
-            aria-label="Cerrar contexto emocional"
-          >
-            <X size={17} />
-          </button>
+          <div className="flex items-center gap-1.5">
+            {onOpenVoiceMode && (
+              <button
+                type="button"
+                onClick={onOpenVoiceMode}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-purple-500/15 border border-purple-400/20 text-purple-200 text-xs font-medium hover:bg-purple-500/25 transition-all"
+                aria-label="Abrir modo voz"
+                title="Modo Voz (Terapeuta)"
+              >
+                <Sparkles size={13} className="text-purple-300 animate-pulse" />
+                <span>Modo Voz</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onClose}
+              className="app-icon-button h-9 w-9"
+              aria-label="Cerrar contexto emocional"
+            >
+              <X size={17} />
+            </button>
+          </div>
         </div>
 
         <div
@@ -290,6 +346,8 @@ const ContextChat: React.FC<ContextChatProps> = ({ userId, onClose }) => {
           </div>
         </div>
       </div>
+
+      <CrisisSupportModal open={crisisOpen} onClose={() => setCrisisOpen(false)} reason="detected" />
     </ModalShell>
   );
 };

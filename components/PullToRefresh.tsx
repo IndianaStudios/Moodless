@@ -8,6 +8,7 @@ interface PullToRefreshProps {
   className?: string;
   threshold?: number;
   disabled?: boolean;
+  onScroll?: React.UIEventHandler<HTMLDivElement>;
 }
 
 const PullToRefresh: React.FC<PullToRefreshProps> = ({
@@ -16,6 +17,7 @@ const PullToRefresh: React.FC<PullToRefreshProps> = ({
   className = '',
   threshold = 80,
   disabled = false,
+  onScroll,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const startYRef = useRef<number | null>(null);
@@ -88,6 +90,7 @@ const PullToRefresh: React.FC<PullToRefreshProps> = ({
   return (
     <div
       ref={containerRef}
+      onScroll={onScroll}
       className={`relative ${className}`}
       style={{ touchAction: disabled ? undefined : 'pan-y' }}
     >

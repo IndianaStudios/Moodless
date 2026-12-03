@@ -1,15 +1,20 @@
-import React, { lazy, Suspense, useState, useEffect, useMemo } from 'react';
+import React, { lazy, Suspense, useState, useEffect, useMemo, useRef } from 'react';
 import { Route, Routes, useLocation, useNavigate, Navigate } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
-import { Calendar, BarChart2, User as UserIcon, Compass, Heart, Activity } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { Calendar, BarChart2, User as UserIcon, Compass, Heart, Activity, Mic } from 'lucide-react';
 import { MoodEntry } from './types';
 import { triggerHaptic } from './constants';
 import { authService, User } from './services/authService';
 import { generateMoodReport, purgeStaleAuraCaches } from './services/geminiService';
+import { notificationService } from './services/notificationService';
 import { db } from './services/firebase';
 import { collection, query, getDocs, setDoc, doc, orderBy, limit, onSnapshot } from 'firebase/firestore';
 import { YouTubeTrack } from './services/youtubeMusicService';
 import { ToastProvider } from './components/ToastProvider';
+import LensFrame from './components/LensFrame';
+
+const MusicPlayer = lazy(() => import('./components/MusicPlayer'));
+const SoundtrackView = lazy(() => import('./components/SoundtrackView'));
 
 const MoodCanvas = lazy(() => import('./components/MoodCanvas'));
 const HistoryView = lazy(() => import('./components/HistoryView'));
@@ -30,9 +35,8 @@ const DeepenPromptModal = lazy(() => import('./components/DeepenPromptModal'));
 const LegalView = lazy(() => import('./components/LegalView'));
 const ContactView = lazy(() => import('./components/ContactView'));
 const NotFoundView = lazy(() => import('./components/NotFoundView'));
-const MusicPlayer = lazy(() => import('./components/MusicPlayer'));
-const SoundtrackView = lazy(() => import('./components/SoundtrackView'));
 const OnboardingOverlay = lazy(() => import('./components/OnboardingOverlay'));
+const VoiceTherapyModal = lazy(() => import('./components/VoiceTherapyModal'));
 
 const ADMIN_EMAILS = ['indianasainzpalacios@gmail.com'];
 
@@ -84,9 +88,9 @@ const NAV_ITEMS = [
 
 const CaptureBanner = ({ onCapture }: { onCapture: () => void }) => (
   <div className="mx-auto w-full max-w-2xl px-4 pt-4 sm:px-6">
-    <div className="app-surface flex items-center justify-between gap-3 rounded-2xl px-4 py-3">
+    <div className="liquid-glass-surface squircle-lg flex items-center justify-between gap-3 px-4 py-3 border border-white/10 shadow-lg">
       <div className="flex items-center gap-3 min-w-0">
-        <div className="app-list-icon shrink-0 text-violet-200">
+        <div className="app-list-icon squircle shrink-0 text-violet-200">
           <Activity size={15} strokeWidth={1.8} />
         </div>
         <div className="min-w-0">
@@ -97,7 +101,7 @@ const CaptureBanner = ({ onCapture }: { onCapture: () => void }) => (
       <button
         type="button"
         onClick={onCapture}
-        className="app-button app-button-primary shrink-0 px-4 py-2 text-[13px]"
+        className="app-button app-button-primary squircle shrink-0 px-4 py-2 text-[13px] shadow-[0_4px_16px_rgba(255,255,255,0.12)]"
       >
         Registrar
       </button>
@@ -118,6 +122,7 @@ const App: React.FC = () => {
   const [latestChangelog, setLatestChangelog] = useState<any | null>(null);
   const [showChangelogModal, setShowChangelogModal] = useState(false);
   const [showContextChat, setShowContextChat] = useState(false);
+  const [contextChatEntry, setContextChatEntry] = useState<MoodEntry | null>(null);
   const [showDeepenPrompt, setShowDeepenPrompt] = useState(false);
   const [contextLogs, setContextLogs] = useState<any[]>([]);
   const [appVersion, setAppVersion] = useState('v3.0.0');
@@ -127,6 +132,17 @@ const App: React.FC = () => {
   const [playerMoodColor, setPlayerMoodColor] = useState<string>('#ffffff');
   const [playerVisible, setPlayerVisible] = useState<boolean>(false);
   const [showSoundtrackModal, setShowSoundtrackModal] = useState<boolean>(false);
+  const [showVoiceTherapy, setShowVoiceTherapy] = useState<boolean>(false);
+
+  const openContextChat = (entry?: MoodEntry | null) => {
+    setContextChatEntry(entry ?? null);
+    setShowContextChat(true);
+  };
+
+  const closeContextChat = () => {
+    setShowContextChat(false);
+    setContextChatEntry(null);
+  };
 
   const handlePlayQueue = (tracks: YouTubeTrack[], moodColor: string, startIndex: number = 0) => {
     setPlayerQueue(tracks);
@@ -176,6 +192,13 @@ const App: React.FC = () => {
     });
     return () => unsubscribe();
   }, []);
+
+  useEffect(() => {
+    if (!user) return;
+    // Mantener la zona horaria al dia: de ella depende que el recordatorio
+    // llegue a la hora local correcta (y no a la de otro momento del año).
+    void notificationService.refreshTimeZone(user.id);
+  }, [user?.id]);
 
   useEffect(() => {
     if (!user) {
@@ -303,6 +326,28 @@ const App: React.FC = () => {
     return '';
   }, [location.pathname]);
 
+  const reduceMotion = useReducedMotion();
+  const mainRef = useRef<HTMLElement>(null);
+  const tabIndex = NAV_ITEMS.findIndex((i) => i.id === activeTab);
+  const prevTabRef = useRef(tabIndex);
+  useEffect(() => { prevTabRef.current = tabIndex; }, [tabIndex]);
+  const pillDir = tabIndex - prevTabRef.current;
+  const pillOrigin = pillDir > 0 ? '0% 50%' : pillDir < 0 ? '100% 50%' : '50% 50%';
+
+  // Al aparecer/desaparecer el mini-player cambia el padding inferior del
+  // contenido: si el usuario estaba al final, se re-ancla abajo para que
+  // la página no pegue un salto (parecía una recarga).
+  useEffect(() => {
+    const main = mainRef.current;
+    if (!main) return;
+    const nearBottom = main.scrollHeight - main.scrollTop - main.clientHeight < 200;
+    if (nearBottom) {
+      requestAnimationFrame(() => {
+        if (mainRef.current) mainRef.current.scrollTop = mainRef.current.scrollHeight;
+      });
+    }
+  }, [playerVisible]);
+
   const isAdmin = user && user.email && ADMIN_EMAILS.includes(user.email);
   const hideNav = ['/app/perfil/editar', '/app/soporte', '/app/admin'].some(p => location.pathname.startsWith(p));
 
@@ -413,8 +458,8 @@ const App: React.FC = () => {
       <div className="app-shell relative flex h-[100dvh] flex-col overflow-hidden">
         <div className="app-ambient" aria-hidden="true" />
         <Suspense fallback={<ScreenLoader />}>
-          <main id="main" className="app-screen relative z-10 flex-1 overflow-y-auto no-scrollbar scroll-smooth">
-            <div className={`mx-auto flex min-h-full w-full flex-col transition-all duration-300 ${playerVisible ? 'pb-32' : 'pb-0'}`}>
+          <main ref={mainRef} id="main" className="app-screen relative z-10 flex-1 overflow-y-auto no-scrollbar scroll-smooth">
+            <div className={`mx-auto flex min-h-full w-full flex-col ${playerVisible ? 'pb-32' : 'pb-0'}`}>
               <AnimatePresence mode="wait">
                 <motion.div
                   key={location.pathname}
@@ -430,17 +475,31 @@ const App: React.FC = () => {
                         key={`mood-${loggedToday ? 'logged' : 'pending'}-${lastEntry?.id ?? 'none'}`}
                         userId={user.id}
                         onSave={handleSaveMood}
-                        onOpenContextChat={() => setShowContextChat(true)}
+                        onOpenContextChat={() => openContextChat()}
+                        onOpenVoiceTherapy={() => setShowVoiceTherapy(true)}
                         alreadyLogged={loggedToday}
                         lastEntry={loggedToday ? undefined : lastEntry}
                         enterAsHero={useHeroEntrance()}
                       />
                     } />
                     <Route path="/app/diario" element={
-                      <HistoryView entries={entries} loggedToday={loggedToday} onEntriesRefresh={setEntries} onNavigateToLog={navigateToLog} onOpenContextChat={() => setShowContextChat(true)} />
+                      <HistoryView
+                        entries={entries}
+                        loggedToday={loggedToday}
+                        onEntriesRefresh={setEntries}
+                        onNavigateToLog={navigateToLog}
+                        onOpenContextChat={(entry) => openContextChat(entry)}
+                        onOpenVoiceTherapy={() => setShowVoiceTherapy(true)}
+                      />
                     } />
                     <Route path="/app/moodbuddy" element={
-                      <MoodBuddyHomeView userId={user.id} entries={entries} loggedToday={loggedToday} onNavigateToLog={navigateToLog} />
+                      <MoodBuddyHomeView
+                        userId={user.id}
+                        entries={entries}
+                        loggedToday={loggedToday}
+                        onNavigateToLog={navigateToLog}
+                        onOpenVoiceTherapy={() => setShowVoiceTherapy(true)}
+                      />
                     } />
                     <Route path="/app/estado" element={
                       <StatsView
@@ -495,7 +554,8 @@ const App: React.FC = () => {
 
           {!hideNav && (
             <div className="fixed bottom-5 left-0 right-0 z-50 flex justify-center px-4">
-              <nav className="app-nav flex h-[4.5rem] w-full max-w-lg items-center justify-around rounded-[1.75rem] px-2" aria-label="Navegación principal">
+              <nav className="mx-auto flex h-[4.5rem] w-full max-w-lg items-stretch" aria-label="Navegación principal">
+                <LensFrame className="rounded-full min-w-0 flex-1" innerClassName="app-nav material-thick rounded-full flex h-full w-full items-center justify-around p-[3px]">
                 {NAV_ITEMS.map((item) => {
                   const isActive = activeTab === item.id;
                   return (
@@ -512,7 +572,8 @@ const App: React.FC = () => {
                         <motion.span
                           layoutId="nav-pill"
                           className="app-nav-pill"
-                          transition={{ type: 'spring', stiffness: 380, damping: 30, ease: [0.16, 1, 0.3, 1] }}
+                          transition={reduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 500, damping: 30 }}
+                          aria-hidden="true"
                         />
                       )}
                       <item.Icon size={20} strokeWidth={isActive ? 2 : 1.8} fill={item.id === 'MOODBUDDY' && isActive ? 'currentColor' : 'none'} />
@@ -520,12 +581,49 @@ const App: React.FC = () => {
                     </motion.button>
                   );
                 })}
+                </LensFrame>
               </nav>
             </div>
           )}
 
-          {showContextChat && user && <ContextChat userId={user.id} onClose={() => setShowContextChat(false)} />}
-          {showDeepenPrompt && <DeepenPromptModal onConfirm={() => { setShowDeepenPrompt(false); setShowContextChat(true); }} onSkip={() => { setShowDeepenPrompt(false); navigate('/app/estado'); }} />}
+          {!hideNav && !playerVisible && (
+            <motion.button
+              type="button"
+              onClick={() => { triggerHaptic(); setShowVoiceTherapy(true); }}
+              initial={{ opacity: 0, scale: 0.85, y: 14 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.85, y: 14 }}
+              transition={{ type: 'spring', stiffness: 380, damping: 26 }}
+              className="liquid-glass-elevated fixed bottom-[6.75rem] right-4 z-40 flex h-12 items-center gap-2 rounded-full px-4 shadow-[0_10px_30px_rgba(0,0,0,0.4)]"
+              aria-label="Hablar con el terapeuta de voz"
+            >
+              <span className="voice-fab-ring" aria-hidden="true" />
+              <Mic size={17} strokeWidth={1.9} className="relative z-10 text-violet-200" />
+              <span className="relative z-10 text-[13px] font-semibold tracking-[-0.01em] text-white">
+                Hablar
+              </span>
+            </motion.button>
+          )}
+
+          {showContextChat && user && (
+            <ContextChat
+              userId={user.id}
+              initialEntry={contextChatEntry}
+              onClose={closeContextChat}
+              onOpenVoiceMode={() => {
+                closeContextChat();
+                setShowVoiceTherapy(true);
+              }}
+            />
+          )}
+          {showVoiceTherapy && user && (
+            <VoiceTherapyModal
+              isOpen={showVoiceTherapy}
+              onClose={() => setShowVoiceTherapy(false)}
+              userName={user.name}
+            />
+          )}
+          {showDeepenPrompt && <DeepenPromptModal onConfirm={() => { setShowDeepenPrompt(false); openContextChat(); }} onSkip={() => { setShowDeepenPrompt(false); navigate('/app/estado'); }} />}
           <InstallPrompt />
           {showChangelogModal && latestChangelog && <ChangelogModal changelog={latestChangelog} onClose={handleCloseChangelog} />}
 

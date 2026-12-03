@@ -632,7 +632,7 @@ const CinematicLanding: React.FC<CinematicLandingProps> = ({ onStart, isAuthenti
       <header
         className={`fixed inset-x-0 top-0 z-50 transition-[padding,background-color,border-color,backdrop-filter] duration-500 ${
           hasScrolled
-            ? 'border-b border-white/[0.06] bg-[var(--app-bg)]/70 py-3 backdrop-blur-2xl'
+            ? 'py-3 liquid-glass-surface'
             : 'border-b border-transparent bg-transparent py-5'
         }`}
       >
@@ -696,7 +696,7 @@ const CinematicLanding: React.FC<CinematicLandingProps> = ({ onStart, isAuthenti
           </button>
         </nav>
         {menuOpen && (
-          <div className="mx-4 mt-3 rounded-2xl border border-white/10 bg-[var(--app-surface)]/95 p-2 backdrop-blur-2xl md:hidden">
+          <div className="mx-4 mt-3 rounded-2xl p-2 md:hidden liquid-glass-surface">
             {navLinks.map((link) => (
               <button
                 key={link.id}

@@ -16,6 +16,7 @@ const VALID_TASKS: TaskType[] = [
   'vibe_recommendation',
   'music_recommendation',
   'game_config',
+  'voice_therapy',
 ];
 
 const MAX_PROMPT_CHARACTERS = 12_000;
@@ -29,6 +30,7 @@ const TASK_BUDGETS: Record<TaskType, { maxTokens: number; temperature: number }>
   vibe_recommendation: { maxTokens: 180, temperature: 0.7 },
   music_recommendation: { maxTokens: 700, temperature: 0.5 },
   game_config: { maxTokens: 700, temperature: 0.4 },
+  voice_therapy: { maxTokens: 120, temperature: 0.7 },
 };
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
@@ -63,13 +65,23 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const effectiveTask = (task as TaskType) || 'mood_report';
     const budget = TASK_BUDGETS[effectiveTask];
 
+    const voiceTherapyPrompt =
+      'Eres una psicóloga y terapeuta cálida, empática y cercana en una conversación de voz en tiempo real. ' +
+      'Hablas como una persona real, no como un manual: frases cortas, concretas, en español colloquial y cálido. ' +
+      'Responde en 1 o 2 frases como máximo (idealmente menos de 25 palabras), validando primero lo que la ' +
+      'persona siente y dejando después una pregunta abierta para profundizar. ' +
+      'Usa comas y puntos suspensivos (...) para marcar pausas y respiraciones: se convierten en pausas reales ' +
+      'al sintetizar la voz, así que úsalos con naturalidad, sin abusar. ' +
+      'Sin listas, sin markdown, sin emojis, sin paréntesis y sin frases largas. ' +
+      'Si la persona dice algo muy importante, reacciona primero a eso y no des consejos.';
+
+    const systemPrompt = effectiveTask === 'voice_therapy' ? voiceTherapyPrompt : DEFAULT_SYSTEM_PROMPT;
+
     const result = await executeWithFallback(
       {
         prompt,
         jsonMode: !!jsonMode,
-        // El cliente no puede elevar presupuesto, temperatura, modelo ni prompt
-        // de sistema: son decisiones de coste y seguridad del servidor.
-        systemPrompt: DEFAULT_SYSTEM_PROMPT,
+        systemPrompt,
         maxTokens: budget.maxTokens,
         temperature: budget.temperature,
         task: effectiveTask,

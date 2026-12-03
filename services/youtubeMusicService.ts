@@ -7,6 +7,34 @@ export interface YouTubeTrack {
   thumbnail: string;
 }
 
+const CLUTTER_KEYWORDS = 'official|lyric|lyrics|audio|video|visualiz(?:er|ador)|hd|4k|hq|explicit|remaster(?:ed)?';
+
+/**
+ * Limpia el ruido típico de YouTube ("(Official Video)", "[Official Audio]",
+ * "(Lyric Video)", …) para mostrar títulos compactos estilo Apple Music.
+ * Solo elimina paréntesis/corchetes que contienen esas palabras clave.
+ */
+export function cleanTrackTitle(raw?: string): string {
+  if (!raw) return '';
+  let title = raw;
+  const clutter = new RegExp(`\\s*[\\(\\[][^\\]\\)]*\\b(?:${CLUTTER_KEYWORDS})\\b[^\\]\\)]*[\\)\\]]`, 'gi');
+  let prev = '';
+  while (prev !== title) {
+    prev = title;
+    title = title.replace(clutter, '');
+  }
+  return title
+    .replace(/\s{2,}/g, ' ')
+    .replace(/[\s\-–—|:·,.]+$/g, '')
+    .trim();
+}
+
+/** "Artist - Topic" → "Artist". */
+export function cleanChannelTitle(raw?: string): string {
+  if (!raw) return '';
+  return raw.replace(/\s+-\s+topic$/i, '').trim();
+}
+
 /**
  * SERVICIO DE MÚSICA (YOUTUBE PROXY)
  * Ahora las búsquedas se realizan a través de nuestra propia API (/api/search-youtube)

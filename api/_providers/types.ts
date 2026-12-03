@@ -9,7 +9,8 @@ export type TaskType =
   | 'mood_buddy_interaction'
   | 'vibe_recommendation'
   | 'music_recommendation'
-  | 'game_config';
+  | 'game_config'
+  | 'voice_therapy';
 
 export interface AIRequest {
   prompt: string;

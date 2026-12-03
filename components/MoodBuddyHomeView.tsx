@@ -4,7 +4,7 @@ import { db } from '../services/firebase';
 import { collection, query, orderBy, limit, getDocs } from 'firebase/firestore';
 import { EMOTIONAL_PALETTE, triggerHaptic } from '../constants';
 import { MoodEntry } from '../types';
-import { Sparkles, MessageCircle, Heart, Lock } from 'lucide-react';
+import { Sparkles, MessageCircle, Heart, Lock, Mic } from 'lucide-react';
 import { getMoodBuddyInteraction } from '../services/geminiService';
 import Reveal from './Reveal';
 import ModalShell from './ModalShell';
@@ -14,9 +14,10 @@ interface MoodBuddyHomeViewProps {
   entries: MoodEntry[];
   loggedToday?: boolean;
   onNavigateToLog?: () => void;
+  onOpenVoiceTherapy?: () => void;
 }
 
-const MoodBuddyHomeView: React.FC<MoodBuddyHomeViewProps> = ({ userId, entries, loggedToday = true, onNavigateToLog }) => {
+const MoodBuddyHomeView: React.FC<MoodBuddyHomeViewProps> = ({ userId, entries, loggedToday = true, onNavigateToLog, onOpenVoiceTherapy }) => {
   const [interaction, setInteraction] = useState<{ greeting: string; mission: string } | null>(null);
   const [loading, setLoading] = useState(true);
   const [isChanging, setIsChanging] = useState(false);
@@ -121,11 +122,24 @@ const MoodBuddyHomeView: React.FC<MoodBuddyHomeViewProps> = ({ userId, entries, 
                 Mood<span style={{ color: moodColor }}>Buddy</span>
               </h1>
             </div>
-            <div
-              className="rounded-2xl border border-white/10 p-3 app-surface"
-              style={{ backgroundColor: `${moodColor}15` }}
-            >
-              <Heart style={{ color: moodColor }} className="animate-pulse" size={18} strokeWidth={1.8} fill="currentColor" />
+            <div className="flex items-center gap-2.5">
+              {onOpenVoiceTherapy && (
+                <button
+                  type="button"
+                  onClick={() => { triggerHaptic(); onOpenVoiceTherapy(); }}
+                  className="app-icon-button rounded-2xl border-violet-400/20 bg-violet-500/10 text-violet-200 transition-all hover:bg-violet-500/15"
+                  aria-label="Hablar con el terapeuta de voz"
+                  title="Terapeuta de voz"
+                >
+                  <Mic size={18} strokeWidth={1.9} />
+                </button>
+              )}
+              <div
+                className="rounded-2xl border border-white/10 p-3 app-surface"
+                style={{ backgroundColor: `${moodColor}15` }}
+              >
+                <Heart style={{ color: moodColor }} className="animate-pulse" size={18} strokeWidth={1.8} fill="currentColor" />
+              </div>
             </div>
           </header>
         </Reveal>

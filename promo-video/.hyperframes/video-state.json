@@ -1,0 +1,208 @@
+{
+  "version": 1,
+  "historyId": "daef785b-ed06-4892-a95e-8a94c438f190",
+  "currentRevision": "634b9862-ab23-454f-bbc0-e7dfc37a2be4",
+  "pendingChanges": false,
+  "files": {
+    "assets/logo.jpg": {
+      "hash": "def6b6724858978b411d5f98cb0dd0339c2f64eccafd72f6a2b550557e06489c",
+      "content": "C:\\Users\\INDIANA\\.cache\\hyperframes\\history\\daef785b-ed06-4892-a95e-8a94c438f190\\blobs\\de\\def6b6724858978b411d5f98cb0dd0339c2f64eccafd72f6a2b550557e06489c"
+    },
+    "assets/mascot_anger_nobg.png": {
+      "hash": "095f401fdcb4ffec282a7cd8d3c4c0d7cb43db8b638444f8f82ab9eb235f88d9",
+      "content": "C:\\Users\\INDIANA\\.cache\\hyperframes\\history\\daef785b-ed06-4892-a95e-8a94c438f190\\blobs\\09\\095f401fdcb4ffec282a7cd8d3c4c0d7cb43db8b638444f8f82ab9eb235f88d9"
+    },
+    "assets/mascot_anxiety_nobg.png": {
+      "hash": "9ce8beb7ecb6761745d0a7f2b1b84b5f5dc87d68889ae82289ea68ef328215b2",
+      "content": "C:\\Users\\INDIANA\\.cache\\hyperframes\\history\\daef785b-ed06-4892-a95e-8a94c438f190\\blobs\\9c\\9ce8beb7ecb6761745d0a7f2b1b84b5f5dc87d68889ae82289ea68ef328215b2"
+    },
+    "assets/mascot_calm_nobg.png": {
+      "hash": "f084932f3b6ab37a2ef215512b25cd425d80362b6bec1e0e15f5ff3502451a3d",
+      "content": "C:\\Users\\INDIANA\\.cache\\hyperframes\\history\\daef785b-ed06-4892-a95e-8a94c438f190\\blobs\\f0\\f084932f3b6ab37a2ef215512b25cd425d80362b6bec1e0e15f5ff3502451a3d"
+    },
+    "assets/mascot_joy_nobg.png": {
+      "hash": "10276a68d66f0a0f2716eeb4c0fdb2ea46c603234e1e84fa2a61eea299df8ee2",
+      "content": "C:\\Users\\INDIANA\\.cache\\hyperframes\\history\\daef785b-ed06-4892-a95e-8a94c438f190\\blobs\\10\\10276a68d66f0a0f2716eeb4c0fdb2ea46c603234e1e84fa2a61eea299df8ee2"
+    },
+    "assets/mascot_sadness_nobg.png": {
+      "hash": "890fe3291a235351e0d4c347c58450de7294879bdbe1ae5e36eaa4e86ae076f0",
+      "content": "C:\\Users\\INDIANA\\.cache\\hyperframes\\history\\daef785b-ed06-4892-a95e-8a94c438f190\\blobs\\89\\890fe3291a235351e0d4c347c58450de7294879bdbe1ae5e36eaa4e86ae076f0"
+    },
+    "index.html": {
+      "hash": "4240e4012ea2dd2ac40f8f1aee5e416204b8b6aea2e19dedbd0e21aff6b68568",
+      "content": "C:\\Users\\INDIANA\\.cache\\hyperframes\\history\\daef785b-ed06-4892-a95e-8a94c438f190\\blobs\\42\\4240e4012ea2dd2ac40f8f1aee5e416204b8b6aea2e19dedbd0e21aff6b68568"
+    },
+    "assets/ambient-bed.wav": {
+      "hash": "1422d7c931f3266732e8fbb6a2187e5832057da17557999fcd50397dc0f25fa0",
+      "content": "C:\\Users\\INDIANA\\.cache\\hyperframes\\history\\daef785b-ed06-4892-a95e-8a94c438f190\\blobs\\14\\1422d7c931f3266732e8fbb6a2187e5832057da17557999fcd50397dc0f25fa0"
+    }
+  },
+  "revisions": {
+    "8a0b9ce0-b6fc-4e99-b29e-8549bdc69665": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1796311213276,
+      "endedAt": 1796311213278,
+      "files": {
+        "index.html": {
+          "before": "C:\\Users\\INDIANA\\.cache\\hyperframes\\history\\daef785b-ed06-4892-a95e-8a94c438f190\\blobs\\ed\\ed0c45fabb1505dddd9f03622a007250ce1f95637d66dc44e28ad4bd61625c48",
+          "after": "C:\\Users\\INDIANA\\.cache\\hyperframes\\history\\daef785b-ed06-4892-a95e-8a94c438f190\\blobs\\ad\\addd618fa4145a4240a6f5c565a55dd5e4f36af6386b0e315bf56a360dcf4b70"
+        }
+      }
+    },
+    "5dfc6856-f9bb-425a-841b-98785bb48e9c": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1796311589478,
+      "endedAt": 1796311589480,
+      "files": {
+        "index.html": {
+          "before": "C:\\Users\\INDIANA\\.cache\\hyperframes\\history\\daef785b-ed06-4892-a95e-8a94c438f190\\blobs\\ad\\addd618fa4145a4240a6f5c565a55dd5e4f36af6386b0e315bf56a360dcf4b70",
+          "after": "C:\\Users\\INDIANA\\.cache\\hyperframes\\history\\daef785b-ed06-4892-a95e-8a94c438f190\\blobs\\b5\\b5deeb511d6964623b84c031bb3302c9ba18d02ec679aec202fe761e42e3df3c"
+        }
+      }
+    },
+    "cc4b2966-95f7-43a4-9182-ca5d29794130": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1796311892901,
+      "endedAt": 1796311892902,
+      "files": {
+        "index.html": {
+          "before": "C:\\Users\\INDIANA\\.cache\\hyperframes\\history\\daef785b-ed06-4892-a95e-8a94c438f190\\blobs\\b5\\b5deeb511d6964623b84c031bb3302c9ba18d02ec679aec202fe761e42e3df3c",
+          "after": "C:\\Users\\INDIANA\\.cache\\hyperframes\\history\\daef785b-ed06-4892-a95e-8a94c438f190\\blobs\\42\\421a2706e4ad8b69511c0999fb7fbd382d3099925601d54fc870f308c0a75767"
+        }
+      }
+    },
+    "634b9862-ab23-454f-bbc0-e7dfc37a2be4": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1796312129854,
+      "endedAt": 1796312129873,
+      "files": {
+        "assets/ambient-bed.wav": {
+          "before": null,
+          "after": "C:\\Users\\INDIANA\\.cache\\hyperframes\\history\\daef785b-ed06-4892-a95e-8a94c438f190\\blobs\\14\\1422d7c931f3266732e8fbb6a2187e5832057da17557999fcd50397dc0f25fa0"
+        },
+        "index.html": {
+          "before": "C:\\Users\\INDIANA\\.cache\\hyperframes\\history\\daef785b-ed06-4892-a95e-8a94c438f190\\blobs\\42\\421a2706e4ad8b69511c0999fb7fbd382d3099925601d54fc870f308c0a75767",
+          "after": "C:\\Users\\INDIANA\\.cache\\hyperframes\\history\\daef785b-ed06-4892-a95e-8a94c438f190\\blobs\\42\\4240e4012ea2dd2ac40f8f1aee5e416204b8b6aea2e19dedbd0e21aff6b68568"
+        }
+      }
+    }
+  },
+  "checks": {
+    "latest": {
+      "revision": null,
+      "id": "5396c143-0283-43f0-af7c-482e3895310b"
+    },
+    "revisions": {
+      "8a0b9ce0-b6fc-4e99-b29e-8549bdc69665": [
+        {
+          "id": "1384b842-f4ec-4ade-bc65-57e78bbe2d07",
+          "scope": "project",
+          "metadata": {
+            "ok": true,
+            "browserSkipped": false,
+            "options": {
+              "samples": 9,
+              "atTransitions": false,
+              "maxIssues": 80,
+              "collapseStatic": true,
+              "tolerance": 2,
+              "timeout": 45000,
+              "cache": true,
+              "contrast": true,
+              "craft": true,
+              "strict": false,
+              "snapshots": false,
+              "safeZones": [
+                "tiktok",
+                "reels",
+                "shorts"
+              ],
+              "browserGpuMode": "auto",
+              "includeUnmounted": false
+            }
+          },
+          "createdAt": 1796311221627,
+          "contentHash": "0d77e7f2bd2a37af0830dd0af841572a2ccbeaef9c16163972542442713d6d1e",
+          "revision": "8a0b9ce0-b6fc-4e99-b29e-8549bdc69665",
+          "inputFingerprint": "e828416866e12f1442ca2e5585c78da804350ce11c9a4652e5ae75c4d5f1a35f",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision",
+          "status": "cleaned",
+          "cleanedAfterRender": "991f83b7-1432-4afa-8a22-09a4a0348540"
+        }
+      ]
+    },
+    "unversioned": [
+      {
+        "id": "5396c143-0283-43f0-af7c-482e3895310b",
+        "scope": "project",
+        "report": "C:\\Users\\INDIANA\\OneDrive - Educantabria\\Escritorio\\moodless---diario-visual\\promo-video\\.hyperframes\\artifacts\\checks\\5396c143-0283-43f0-af7c-482e3895310b.json",
+        "metadata": {
+          "ok": true,
+          "browserSkipped": false,
+          "options": {
+            "samples": 9,
+            "atTransitions": false,
+            "maxIssues": 80,
+            "collapseStatic": true,
+            "tolerance": 2,
+            "timeout": 45000,
+            "cache": true,
+            "contrast": true,
+            "craft": true,
+            "strict": false,
+            "snapshots": false,
+            "safeZones": [
+              "tiktok",
+              "reels",
+              "shorts"
+            ],
+            "browserGpuMode": "auto",
+            "includeUnmounted": false
+          }
+        },
+        "createdAt": 1796311133204,
+        "contentHash": "930a90d7f7494f1c1f9775b1ad8d5bb5a595a73c84c2720a49b408b93ff83096",
+        "revision": null,
+        "inputFingerprint": "b6f8689e466b6c72649ef59174ee2805144bc4047d0bd2378d8987d69e30d142",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      }
+    ]
+  },
+  "snapshots": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  },
+  "renders": {
+    "latest": {
+      "id": "40b97b07-80f4-4ad1-b4fb-146f527839b3",
+      "completedAt": 1796312164316,
+      "output": "C:\\Users\\INDIANA\\OneDrive - Educantabria\\Escritorio\\moodless---diario-visual\\promo-video\\moodless-4-reels.mp4",
+      "status": "completed",
+      "revision": "634b9862-ab23-454f-bbc0-e7dfc37a2be4"
+    },
+    "retainedRevisions": [
+      "634b9862-ab23-454f-bbc0-e7dfc37a2be4",
+      "cc4b2966-95f7-43a4-9182-ca5d29794130"
+    ]
+  },
+  "pendingArtifactCleanup": []
+}

@@ -111,6 +111,26 @@ export const notificationService = {
     }, { merge: true });
   },
 
+  /**
+   * Refresca la zona horaria del dispositivo en el perfil.
+   *
+   * La zona se guardaba solo al inicializar FCM, con lo que un usuario que
+   * viaja (o que cambia de zona por el horario de verano) recibia los
+   * recordatorios a una hora que no era la suya. Se actualiza al abrir la
+   * app, y solo escribe si ha cambiado de verdad.
+   */
+  refreshTimeZone: async (userId: string): Promise<void> => {
+    try {
+      const userTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+      const userRef = doc(db, 'users', userId);
+      const snap = await getDoc(userRef);
+      if (snap.exists() && snap.data()?.timeZone === userTimeZone) return;
+      await setDoc(userRef, { timeZone: userTimeZone }, { merge: true });
+    } catch (e) {
+      console.warn('Could not refresh time zone:', e);
+    }
+  },
+
   getPreference: async (userId: string): Promise<boolean> => {
     try {
       const userRef = doc(db, 'users', userId);

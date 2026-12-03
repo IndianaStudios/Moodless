@@ -1,0 +1,1885 @@
+{
+  "ok": true,
+  "strict": false,
+  "browserSkipped": false,
+  "lint": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 1,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "composition_file_too_large",
+        "severity": "warning",
+        "message": "This HTML composition file has 410 lines. Smaller sub-compositions are easier to read, iterate on, and diff.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\INDIANA\\OneDrive - Educantabria\\Escritorio\\moodless---diario-visual\\promo-video\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Split coherent scenes or layers into separate .html files under compositions/, then mount them from the parent with data-composition-src so each file stays small enough to inspect, revise, and validate independently."
+      }
+    ],
+    "filesScanned": 1
+  },
+  "runtime": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "layout": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 37,
+    "infoCount": 0,
+    "findings": [
+      {
+        "selector": "#s1-meta > span:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 84,
+          "y": 562.75,
+          "width": 181.89,
+          "height": 25
+        },
+        "time": 1.222,
+        "rect": {
+          "left": 84,
+          "top": 562.75,
+          "right": 265.89,
+          "bottom": 587.75,
+          "width": 181.89,
+          "height": 25
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "MOODLESS 3.0",
+        "message": "<span> \"MOODLESS 3.0\" is outside the safe area: TikTok (left edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 1.222,
+        "lastSeen": 1.222,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          1.222
+        ]
+      },
+      {
+        "selector": "#s1-meta > span:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 775.41,
+          "y": 562.75,
+          "width": 220.59,
+          "height": 25
+        },
+        "time": 1.222,
+        "rect": {
+          "left": 775.41,
+          "top": 562.75,
+          "right": 996,
+          "bottom": 587.75,
+          "width": 220.59,
+          "height": 25
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "DIARIO VISUAL · IA",
+        "message": "<span> \"DIARIO VISUAL · IA\" is outside the safe area: TikTok (right edge), YouTube Shorts (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 1.222,
+        "lastSeen": 1.222,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          1.222
+        ]
+      },
+      {
+        "selector": "#s1-eyebrow",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 84,
+          "y": 853.75,
+          "width": 338.94,
+          "height": 30
+        },
+        "time": 1.222,
+        "rect": {
+          "left": 84,
+          "top": 853.75,
+          "right": 422.94,
+          "bottom": 883.75,
+          "width": 338.94,
+          "height": 30
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Claridad emocional",
+        "message": "<p> \"Claridad emocional\" is outside the safe area: TikTok (left edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 1.222,
+        "lastSeen": 1.222,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          1.222
+        ]
+      },
+      {
+        "selector": "#s1-title",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 84,
+          "y": 902.82,
+          "width": 788.84,
+          "height": 237.08
+        },
+        "time": 1.222,
+        "rect": {
+          "left": 84,
+          "top": 902.82,
+          "right": 872.84,
+          "bottom": 1139.9,
+          "width": 788.84,
+          "height": 237.08
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Tu mente, en alta definición.",
+        "message": "<h1> \"Tu mente, en alta definición.\" is outside the safe area: TikTok (left and right edges).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 1.222,
+        "lastSeen": 1.222,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          1.222
+        ]
+      },
+      {
+        "selector": "#s1-sub",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 84,
+          "y": 1165.41,
+          "width": 704.95,
+          "height": 94.67
+        },
+        "time": 1.222,
+        "rect": {
+          "left": 84,
+          "top": 1165.41,
+          "right": 788.95,
+          "bottom": 1260.08,
+          "width": 704.95,
+          "height": 94.67
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Sin ruido. Sin juicios. Un espacio visual para e",
+        "message": "<p> \"Sin ruido. Sin juicios. Un espacio visual para e\" is outside the safe area: TikTok (left and right and bottom edges), Instagram Reels (bottom edge), YouTube Shorts (bottom edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 1.222,
+        "lastSeen": 1.222,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          1.222
+        ]
+      },
+      {
+        "selector": "#s2-meta > span:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 84,
+          "y": 450.95,
+          "width": 222.91,
+          "height": 25
+        },
+        "time": 3.667,
+        "rect": {
+          "left": 84,
+          "top": 450.95,
+          "right": 306.91,
+          "bottom": 475.95,
+          "width": 222.91,
+          "height": 25
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "01 · MOODCANVAS",
+        "message": "<span> \"01 · MOODCANVAS\" is outside the safe area: TikTok (left edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 3.667,
+        "lastSeen": 6.111,
+        "occurrences": 2,
+        "heldMs": 0,
+        "times": [
+          3.667,
+          6.111
+        ]
+      },
+      {
+        "selector": "#s2-meta > span:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 770.05,
+          "y": 450.95,
+          "width": 225.95,
+          "height": 25
+        },
+        "time": 3.667,
+        "rect": {
+          "left": 770.05,
+          "top": 450.95,
+          "right": 996,
+          "bottom": 475.95,
+          "width": 225.95,
+          "height": 25
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "EXPRESIÓN VISUAL",
+        "message": "<span> \"EXPRESIÓN VISUAL\" is outside the safe area: TikTok (right edge), YouTube Shorts (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 3.667,
+        "lastSeen": 6.111,
+        "occurrences": 2,
+        "heldMs": 0,
+        "times": [
+          3.667,
+          6.111
+        ]
+      },
+      {
+        "selector": "#s2-title",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 45.06,
+          "y": 534.87,
+          "width": 880.66,
+          "height": 106
+        },
+        "time": 3.667,
+        "rect": {
+          "left": 45.06,
+          "top": 534.87,
+          "right": 925.72,
+          "bottom": 640.87,
+          "width": 880.66,
+          "height": 106
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Siente. Toca. Visualiza.",
+        "message": "<h2> \"Siente. Toca. Visualiza.\" is outside the safe area: TikTok (left edge), Instagram Reels (left edge), YouTube Shorts (left and right edges).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 3.667,
+        "lastSeen": 6.111,
+        "occurrences": 2,
+        "heldMs": 0,
+        "times": [
+          3.667,
+          6.111
+        ]
+      },
+      {
+        "selector": "#s2-sub",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 84,
+          "y": 665.92,
+          "width": 852.84,
+          "height": 94.67
+        },
+        "time": 6.111,
+        "rect": {
+          "left": 84,
+          "top": 665.92,
+          "right": 936.84,
+          "bottom": 760.59,
+          "width": 852.84,
+          "height": 94.67
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Registra tu estado en segundos con tu MoodBuddy ",
+        "message": "<p> \"Registra tu estado en segundos con tu MoodBuddy \" is outside the safe area: TikTok (left edge), YouTube Shorts (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 6.111,
+        "lastSeen": 6.111,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          6.111
+        ]
+      },
+      {
+        "selector": "#s2-m3 > span:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 792.09,
+          "y": 1023.27,
+          "width": 119.8,
+          "height": 33
+        },
+        "time": 6.111,
+        "rect": {
+          "left": 792.09,
+          "top": 1023.27,
+          "right": 911.89,
+          "bottom": 1056.27,
+          "width": 119.8,
+          "height": 33
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Ansiedad",
+        "message": "<span> \"Ansiedad\" is outside the safe area: TikTok (right edge), YouTube Shorts (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 6.111,
+        "lastSeen": 6.111,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          6.111
+        ]
+      },
+      {
+        "selector": "#s2-card > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 892.22,
+          "y": 1176.27,
+          "width": 57.78,
+          "height": 33
+        },
+        "time": 6.111,
+        "rect": {
+          "left": 892.22,
+          "top": 1176.27,
+          "right": 950,
+          "bottom": 1209.27,
+          "width": 57.78,
+          "height": 33
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "87%",
+        "message": "<span> \"87%\" is outside the safe area: TikTok (right edge), YouTube Shorts (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 6.111,
+        "lastSeen": 6.111,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          6.111
+        ]
+      },
+      {
+        "selector": "#s2-card > div:nth-of-type(2) > div:nth-of-type(1) > span:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 130,
+          "y": 1267.27,
+          "width": 150.98,
+          "height": 33
+        },
+        "time": 6.111,
+        "rect": {
+          "left": 130,
+          "top": 1267.27,
+          "right": 280.98,
+          "bottom": 1300.27,
+          "width": 150.98,
+          "height": 33
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Energía vital",
+        "message": "<span> \"Energía vital\" is outside the safe area: TikTok (bottom edge), Instagram Reels (bottom edge), YouTube Shorts (bottom edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 6.111,
+        "lastSeen": 6.111,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          6.111
+        ]
+      },
+      {
+        "selector": "#s2-card > div:nth-of-type(2) > div:nth-of-type(1) > span:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 892.22,
+          "y": 1267.27,
+          "width": 57.78,
+          "height": 33
+        },
+        "time": 6.111,
+        "rect": {
+          "left": 892.22,
+          "top": 1267.27,
+          "right": 950,
+          "bottom": 1300.27,
+          "width": 57.78,
+          "height": 33
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "64%",
+        "message": "<span> \"64%\" is outside the safe area: TikTok (bottom edge), Instagram Reels (bottom edge), YouTube Shorts (bottom edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 6.111,
+        "lastSeen": 6.111,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          6.111
+        ]
+      },
+      {
+        "selector": "#s2-card > div:nth-of-type(3) > div:nth-of-type(1) > span:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 130,
+          "y": 1358.27,
+          "width": 198.67,
+          "height": 33
+        },
+        "time": 6.111,
+        "rect": {
+          "left": 130,
+          "top": 1358.27,
+          "right": 328.67,
+          "bottom": 1391.27,
+          "width": 198.67,
+          "height": 33
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Claridad mental",
+        "message": "<span> \"Claridad mental\" is outside the safe area: TikTok (bottom edge), Instagram Reels (bottom edge), YouTube Shorts (bottom edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 6.111,
+        "lastSeen": 6.111,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          6.111
+        ]
+      },
+      {
+        "selector": "#s2-card > div:nth-of-type(3) > div:nth-of-type(1) > span:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 892.22,
+          "y": 1358.27,
+          "width": 57.78,
+          "height": 33
+        },
+        "time": 6.111,
+        "rect": {
+          "left": 892.22,
+          "top": 1358.27,
+          "right": 950,
+          "bottom": 1391.27,
+          "width": 57.78,
+          "height": 33
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "92%",
+        "message": "<span> \"92%\" is outside the safe area: TikTok (bottom edge), Instagram Reels (bottom edge), YouTube Shorts (bottom edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 6.111,
+        "lastSeen": 6.111,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          6.111
+        ]
+      },
+      {
+        "selector": "#s3-meta > span:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 84,
+          "y": 519.73,
+          "width": 297.53,
+          "height": 25
+        },
+        "time": 8.556,
+        "rect": {
+          "left": 84,
+          "top": 519.73,
+          "right": 381.53,
+          "bottom": 544.73,
+          "width": 297.53,
+          "height": 25
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "02 · TERAPIA DE VOZ & IA",
+        "message": "<span> \"02 · TERAPIA DE VOZ & IA\" is outside the safe area: TikTok (left edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 8.556,
+        "lastSeen": 11,
+        "occurrences": 2,
+        "heldMs": 0,
+        "times": [
+          8.556,
+          11
+        ]
+      },
+      {
+        "selector": "#s3-meta > span:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 822.52,
+          "y": 519.73,
+          "width": 173.48,
+          "height": 25
+        },
+        "time": 8.556,
+        "rect": {
+          "left": 822.52,
+          "top": 519.73,
+          "right": 996,
+          "bottom": 544.73,
+          "width": 173.48,
+          "height": 25
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "CONTEXTCHAT",
+        "message": "<span> \"CONTEXTCHAT\" is outside the safe area: TikTok (right edge), YouTube Shorts (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 8.556,
+        "lastSeen": 11,
+        "occurrences": 2,
+        "heldMs": 0,
+        "times": [
+          8.556,
+          11
+        ]
+      },
+      {
+        "selector": "#s3-title",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 84,
+          "y": 601.73,
+          "width": 607.83,
+          "height": 106
+        },
+        "time": 8.556,
+        "rect": {
+          "left": 84,
+          "top": 601.73,
+          "right": 691.83,
+          "bottom": 707.73,
+          "width": 607.83,
+          "height": 106
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Habla sin filtros.",
+        "message": "<h2> \"Habla sin filtros.\" is outside the safe area: TikTok (left edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 8.556,
+        "lastSeen": 11,
+        "occurrences": 2,
+        "heldMs": 0,
+        "times": [
+          8.556,
+          11
+        ]
+      },
+      {
+        "selector": "#s3-sub",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 84,
+          "y": 732.92,
+          "width": 719.08,
+          "height": 94.67
+        },
+        "time": 8.556,
+        "rect": {
+          "left": 84,
+          "top": 732.92,
+          "right": 803.08,
+          "bottom": 827.59,
+          "width": 719.08,
+          "height": 94.67
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Diario por voz y conversación empática que recue",
+        "message": "<p> \"Diario por voz y conversación empática que recue\" is outside the safe area: TikTok (left edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 8.556,
+        "lastSeen": 11,
+        "occurrences": 2,
+        "heldMs": 0,
+        "times": [
+          8.556,
+          11
+        ]
+      },
+      {
+        "selector": "#s3-b1",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 330.17,
+          "y": 1166.27,
+          "width": 629.83,
+          "height": 38
+        },
+        "time": 11,
+        "rect": {
+          "left": 330.17,
+          "top": 1166.27,
+          "right": 960,
+          "bottom": 1204.27,
+          "width": 629.83,
+          "height": 38
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Hoy la cabeza no me para y necesito soltarlo.",
+        "message": "<div> \"Hoy la cabeza no me para y necesito soltarlo.\" is outside the safe area: TikTok (right edge), YouTube Shorts (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 11,
+        "lastSeen": 11,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          11
+        ]
+      },
+      {
+        "selector": "#s3-b2 > span:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 168,
+          "y": 1288.27,
+          "width": 643.27,
+          "height": 80
+        },
+        "time": 11,
+        "rect": {
+          "left": 168,
+          "top": 1288.27,
+          "right": 811.27,
+          "bottom": 1368.27,
+          "width": 643.27,
+          "height": 80
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Respira hondo. Estoy aquí contigo. ¿Qué es lo qu",
+        "message": "<span> \"Respira hondo. Estoy aquí contigo. ¿Qué es lo qu\" is outside the safe area: TikTok (bottom edge), Instagram Reels (bottom edge), YouTube Shorts (bottom edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 11,
+        "lastSeen": 11,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          11
+        ]
+      },
+      {
+        "selector": "#s4-meta > span:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 84,
+          "y": 504.73,
+          "width": 245.06,
+          "height": 25
+        },
+        "time": 13.444,
+        "rect": {
+          "left": 84,
+          "top": 504.73,
+          "right": 329.06,
+          "bottom": 529.73,
+          "width": 245.06,
+          "height": 25
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "03 · BANDA SONORA",
+        "message": "<span> \"03 · BANDA SONORA\" is outside the safe area: TikTok (left edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 13.444,
+        "lastSeen": 13.444,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          13.444
+        ]
+      },
+      {
+        "selector": "#s4-meta > span:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 829.75,
+          "y": 504.73,
+          "width": 166.25,
+          "height": 25
+        },
+        "time": 13.444,
+        "rect": {
+          "left": 829.75,
+          "top": 504.73,
+          "right": 996,
+          "bottom": 529.73,
+          "width": 166.25,
+          "height": 25
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "MUSICPLAYER",
+        "message": "<span> \"MUSICPLAYER\" is outside the safe area: TikTok (right edge), YouTube Shorts (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 13.444,
+        "lastSeen": 13.444,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          13.444
+        ]
+      },
+      {
+        "selector": "#s4-title",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 84,
+          "y": 586.73,
+          "width": 870,
+          "height": 106
+        },
+        "time": 13.444,
+        "rect": {
+          "left": 84,
+          "top": 586.73,
+          "right": 954,
+          "bottom": 692.73,
+          "width": 870,
+          "height": 106
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Música para tu estado.",
+        "message": "<h2> \"Música para tu estado.\" is outside the safe area: TikTok (left edge), YouTube Shorts (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 13.444,
+        "lastSeen": 13.444,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          13.444
+        ]
+      },
+      {
+        "selector": "#s4-sub",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 84,
+          "y": 717.92,
+          "width": 836.55,
+          "height": 94.67
+        },
+        "time": 13.444,
+        "rect": {
+          "left": 84,
+          "top": 717.92,
+          "right": 920.55,
+          "bottom": 812.59,
+          "width": 836.55,
+          "height": 94.67
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Una banda sonora adaptativa que acompaña cada em",
+        "message": "<p> \"Una banda sonora adaptativa que acompaña cada em\" is outside the safe area: TikTok (left edge), YouTube Shorts (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 13.444,
+        "lastSeen": 13.444,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          13.444
+        ]
+      },
+      {
+        "selector": "div.progress-meta > span:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 130,
+          "y": 1243.27,
+          "width": 59.09,
+          "height": 28
+        },
+        "time": 13.444,
+        "rect": {
+          "left": 130,
+          "top": 1243.27,
+          "right": 189.09,
+          "bottom": 1271.27,
+          "width": 59.09,
+          "height": 28
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "01:48",
+        "message": "<span> \"01:48\" is outside the safe area: TikTok (bottom edge), Instagram Reels (bottom edge), YouTube Shorts (bottom edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 13.444,
+        "lastSeen": 13.444,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          13.444
+        ]
+      },
+      {
+        "selector": "div.progress-meta > span:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 890.91,
+          "y": 1243.27,
+          "width": 59.09,
+          "height": 28
+        },
+        "time": 13.444,
+        "rect": {
+          "left": 890.91,
+          "top": 1243.27,
+          "right": 950,
+          "bottom": 1271.27,
+          "width": 59.09,
+          "height": 28
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "02:54",
+        "message": "<span> \"02:54\" is outside the safe area: TikTok (right and bottom edges), Instagram Reels (bottom edge), YouTube Shorts (right and bottom edges).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 13.444,
+        "lastSeen": 13.444,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          13.444
+        ]
+      },
+      {
+        "selector": "#s4-pill > span:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 140,
+          "y": 1367.27,
+          "width": 468.56,
+          "height": 30
+        },
+        "time": 13.444,
+        "rect": {
+          "left": 140,
+          "top": 1367.27,
+          "right": 608.56,
+          "bottom": 1397.27,
+          "width": 468.56,
+          "height": 30
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Reproductor integrado · Modo inmersivo",
+        "message": "<span> \"Reproductor integrado · Modo inmersivo\" is outside the safe area: TikTok (bottom edge), Instagram Reels (bottom edge), YouTube Shorts (bottom edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 13.444,
+        "lastSeen": 13.444,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          13.444
+        ]
+      },
+      {
+        "selector": "#s5-meta > span:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 84,
+          "y": 538.64,
+          "width": 198.38,
+          "height": 25
+        },
+        "time": 15.889,
+        "rect": {
+          "left": 84,
+          "top": 538.64,
+          "right": 282.38,
+          "bottom": 563.64,
+          "width": 198.38,
+          "height": 25
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "04 · PRIVACIDAD",
+        "message": "<span> \"04 · PRIVACIDAD\" is outside the safe area: TikTok (left edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 15.889,
+        "lastSeen": 18.333,
+        "occurrences": 2,
+        "heldMs": 0,
+        "times": [
+          15.889,
+          18.333
+        ]
+      },
+      {
+        "selector": "#s5-meta > span:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 828.86,
+          "y": 538.64,
+          "width": 167.14,
+          "height": 25
+        },
+        "time": 15.889,
+        "rect": {
+          "left": 828.86,
+          "top": 538.64,
+          "right": 996,
+          "bottom": 563.64,
+          "width": 167.14,
+          "height": 25
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "POR DEFECTO",
+        "message": "<span> \"POR DEFECTO\" is outside the safe area: TikTok (right edge), YouTube Shorts (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 15.889,
+        "lastSeen": 18.333,
+        "occurrences": 2,
+        "heldMs": 0,
+        "times": [
+          15.889,
+          18.333
+        ]
+      },
+      {
+        "selector": "#s5-title",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 84,
+          "y": 623.24,
+          "width": 841.52,
+          "height": 194.19
+        },
+        "time": 15.889,
+        "rect": {
+          "left": 84,
+          "top": 623.24,
+          "right": 925.52,
+          "bottom": 817.43,
+          "width": 841.52,
+          "height": 194.19
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Tus pensamientos son tuyos.",
+        "message": "<h2> \"Tus pensamientos son tuyos.\" is outside the safe area: TikTok (left edge), YouTube Shorts (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 15.889,
+        "lastSeen": 18.333,
+        "occurrences": 2,
+        "heldMs": 0,
+        "times": [
+          15.889,
+          18.333
+        ]
+      },
+      {
+        "selector": "#s5-sub",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 84,
+          "y": 859.66,
+          "width": 805.14,
+          "height": 94.67
+        },
+        "time": 15.889,
+        "rect": {
+          "left": 84,
+          "top": 859.66,
+          "right": 889.14,
+          "bottom": 954.33,
+          "width": 805.14,
+          "height": 94.67
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Diseñado para la introspección real, sin rastreo",
+        "message": "<p> \"Diseñado para la introspección real, sin rastreo\" is outside the safe area: TikTok (left and right edges), YouTube Shorts (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 15.889,
+        "lastSeen": 18.333,
+        "occurrences": 2,
+        "heldMs": 0,
+        "times": [
+          15.889,
+          18.333
+        ]
+      },
+      {
+        "selector": "#s5-p3 > span:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 208,
+          "y": 1299.19,
+          "width": 381.81,
+          "height": 38
+        },
+        "time": 18.333,
+        "rect": {
+          "left": 208,
+          "top": 1299.19,
+          "right": 589.81,
+          "bottom": 1337.19,
+          "width": 381.81,
+          "height": 38
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Control total de tu historial",
+        "message": "<span> \"Control total de tu historial\" is outside the safe area: TikTok (bottom edge), Instagram Reels (bottom edge), YouTube Shorts (bottom edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 18.333,
+        "lastSeen": 18.333,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          18.333
+        ]
+      },
+      {
+        "selector": "#s6-eyebrow",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 84,
+          "y": 850.13,
+          "width": 425.95,
+          "height": 30
+        },
+        "time": 20.778,
+        "rect": {
+          "left": 84,
+          "top": 850.13,
+          "right": 509.95,
+          "bottom": 880.13,
+          "width": 425.95,
+          "height": 30
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Disponible ahora · Gratis",
+        "message": "<p> \"Disponible ahora · Gratis\" is outside the safe area: TikTok (left edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 20.778,
+        "lastSeen": 20.778,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          20.778
+        ]
+      },
+      {
+        "selector": "#s6-title",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 84,
+          "y": 899.13,
+          "width": 645.64,
+          "height": 131
+        },
+        "time": 20.778,
+        "rect": {
+          "left": 84,
+          "top": 899.13,
+          "right": 729.64,
+          "bottom": 1030.13,
+          "width": 645.64,
+          "height": 131
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Moodless 3.0",
+        "message": "<h2> \"Moodless 3.0\" is outside the safe area: TikTok (left edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 20.778,
+        "lastSeen": 20.778,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          20.778
+        ]
+      },
+      {
+        "selector": "#s6-sub",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 84,
+          "y": 1052.2,
+          "width": 615.86,
+          "height": 45
+        },
+        "time": 20.778,
+        "rect": {
+          "left": 84,
+          "top": 1052.2,
+          "right": 699.86,
+          "bottom": 1097.2,
+          "width": 615.86,
+          "height": 45
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Claridad emocional, diseñada con IA.",
+        "message": "<p> \"Claridad emocional, diseñada con IA.\" is outside the safe area: TikTok (left edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 20.778,
+        "lastSeen": 20.778,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          20.778
+        ]
+      },
+      {
+        "selector": "#s6-url",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 84,
+          "y": 1229.88,
+          "width": 329.48,
+          "height": 40
+        },
+        "time": 20.778,
+        "rect": {
+          "left": 84,
+          "top": 1229.88,
+          "right": 413.48,
+          "bottom": 1269.88,
+          "width": 329.48,
+          "height": 40
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "moodless.vercel.app",
+        "message": "<p> \"moodless.vercel.app\" is outside the safe area: TikTok (left and bottom edges), Instagram Reels (bottom edge), YouTube Shorts (bottom edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 20.778,
+        "lastSeen": 20.778,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          20.778
+        ]
+      }
+    ],
+    "duration": 22,
+    "samples": [
+      1.222,
+      3.667,
+      6.111,
+      8.556,
+      11,
+      13.444,
+      15.889,
+      18.333,
+      20.778
+    ],
+    "transitionSamples": [],
+    "transitionSamplesDropped": 0,
+    "tolerance": 2,
+    "totalIssueCount": 37,
+    "truncated": false,
+    "faceCheck": {
+      "ran": true,
+      "candidates": 0,
+      "faces": 0
+    }
+  },
+  "motion": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "samples": 0
+  },
+  "contrast": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": true,
+    "samples": [
+      1.222,
+      6.111,
+      11,
+      15.889,
+      20.778
+    ],
+    "checked": 35,
+    "passed": 35
+  },
+  "craft": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 6,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "first_frame_empty",
+        "severity": "warning",
+        "message": "Frame 0 shows only the background, and the first frame is the thumbnail on social players: have the title or key image already on screen at 0 s instead of entering from nothing; see references/review.md.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0
+      },
+      {
+        "code": "film_silent",
+        "severity": "warning",
+        "message": "This 22 s film has no sound source (no <audio>, no <video> with sound): add a music bed and sounds on the visible actions unless the person asked for silence; see references/sound.md.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 29 text elements stay under it for 0.5 s or more, the smallest \"MOODLESS 3.0\" at 20 px: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "MOODLESS 3.0",
+        "selector": "#s1-meta > span:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 84,
+          "y": 559.96,
+          "width": 181.89,
+          "height": 25
+        },
+        "time": 0.375,
+        "times": [
+          0.375,
+          0.375,
+          0.75,
+          1.375,
+          3.625,
+          3.625,
+          4.25,
+          4.375,
+          4.5,
+          4.75,
+          4.75,
+          4.75,
+          4.75,
+          4.75,
+          4.75,
+          7.625,
+          7.625,
+          11.875,
+          11.875,
+          12.5,
+          12.5,
+          12.5,
+          13.125,
+          15.625,
+          15.625,
+          18.875,
+          19.5,
+          19.5,
+          19.5
+        ],
+        "fontPx": 20,
+        "floorPx": 28,
+        "seconds": 3.125,
+        "elements": [
+          {
+            "selector": "#s1-meta > span:nth-of-type(1)",
+            "text": "MOODLESS 3.0",
+            "fontPx": 20,
+            "time": 0.375,
+            "seconds": 3.125
+          },
+          {
+            "selector": "#s1-meta > span:nth-of-type(2)",
+            "text": "DIARIO VISUAL · IA",
+            "fontPx": 20,
+            "time": 0.375,
+            "seconds": 3.125
+          },
+          {
+            "selector": "#s2-meta > span:nth-of-type(1)",
+            "text": "01 · MOODCANVAS",
+            "fontPx": 20,
+            "time": 3.625,
+            "seconds": 3.875
+          },
+          {
+            "selector": "#s2-meta > span:nth-of-type(2)",
+            "text": "EXPRESIÓN VISUAL",
+            "fontPx": 20,
+            "time": 3.625,
+            "seconds": 3.875
+          },
+          {
+            "selector": "#s3-meta > span:nth-of-type(1)",
+            "text": "02 · TERAPIA DE VOZ & IA",
+            "fontPx": 20,
+            "time": 7.625,
+            "seconds": 4.25
+          },
+          {
+            "selector": "#s3-meta > span:nth-of-type(2)",
+            "text": "CONTEXTCHAT",
+            "fontPx": 20,
+            "time": 7.625,
+            "seconds": 4.25
+          },
+          {
+            "selector": "#s4-meta > span:nth-of-type(1)",
+            "text": "03 · BANDA SONORA",
+            "fontPx": 20,
+            "time": 11.875,
+            "seconds": 3.625
+          },
+          {
+            "selector": "#s4-meta > span:nth-of-type(2)",
+            "text": "MUSICPLAYER",
+            "fontPx": 20,
+            "time": 11.875,
+            "seconds": 3.625
+          },
+          {
+            "selector": "#s5-meta > span:nth-of-type(1)",
+            "text": "04 · PRIVACIDAD",
+            "fontPx": 20,
+            "time": 15.625,
+            "seconds": 2.875
+          },
+          {
+            "selector": "#s5-meta > span:nth-of-type(2)",
+            "text": "POR DEFECTO",
+            "fontPx": 20,
+            "time": 15.625,
+            "seconds": 2.875
+          },
+          {
+            "selector": "div.progress-meta > span:nth-of-type(1)",
+            "text": "01:48",
+            "fontPx": 21.7,
+            "time": 12.5,
+            "seconds": 3
+          },
+          {
+            "selector": "div.progress-meta > span:nth-of-type(2)",
+            "text": "02:54",
+            "fontPx": 21.7,
+            "time": 12.5,
+            "seconds": 3
+          },
+          {
+            "selector": "#s1-pill > span:nth-of-type(2)",
+            "text": "Versión 3.0 · Liquid Glass",
+            "fontPx": 23.84,
+            "time": 1.375,
+            "seconds": 2.125
+          },
+          {
+            "selector": "#s1-eyebrow",
+            "text": "Claridad emocional",
+            "fontPx": 24,
+            "time": 0.75,
+            "seconds": 2.75
+          },
+          {
+            "selector": "#s4-pill > span:nth-of-type(2)",
+            "text": "Reproductor integrado · Modo inmersivo",
+            "fontPx": 24,
+            "time": 13.125,
+            "seconds": 2.375
+          },
+          {
+            "selector": "#s6-eyebrow",
+            "text": "Disponible ahora · Gratis",
+            "fontPx": 24,
+            "time": 18.875,
+            "seconds": 2.875
+          },
+          {
+            "selector": "#s6-platforms > div:nth-of-type(1) > span:nth-of-type(2)",
+            "text": "Android",
+            "fontPx": 24,
+            "time": 19.5,
+            "seconds": 2.25
+          },
+          {
+            "selector": "#s6-platforms > div:nth-of-type(2) > span:nth-of-type(2)",
+            "text": "iOS",
+            "fontPx": 24,
+            "time": 19.5,
+            "seconds": 2.25
+          },
+          {
+            "selector": "#s6-platforms > div:nth-of-type(3) > span:nth-of-type(2)",
+            "text": "Web",
+            "fontPx": 24,
+            "time": 19.5,
+            "seconds": 2.25
+          },
+          {
+            "selector": "#s2-m3 > span:nth-of-type(1)",
+            "text": "Ansiedad",
+            "fontPx": 25.52,
+            "time": 4.5,
+            "seconds": 3
+          },
+          {
+            "selector": "span.track-sub",
+            "text": "Sincronizada con tu ánimo · Calma",
+            "fontPx": 25.65,
+            "time": 12.5,
+            "seconds": 3
+          },
+          {
+            "selector": "#s2-m1 > span:nth-of-type(1)",
+            "text": "Alegría",
+            "fontPx": 25.87,
+            "time": 4.25,
+            "seconds": 3.25
+          },
+          {
+            "selector": "#s2-m2 > span:nth-of-type(1)",
+            "text": "Calma",
+            "fontPx": 25.97,
+            "time": 4.375,
+            "seconds": 3.125
+          },
+          {
+            "selector": "#s2-card > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "Valencia emocional",
+            "fontPx": 26,
+            "time": 4.75,
+            "seconds": 2.75
+          },
+          {
+            "selector": "#s2-card > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(2)",
+            "text": "87%",
+            "fontPx": 26,
+            "time": 4.75,
+            "seconds": 2.75
+          },
+          {
+            "selector": "#s2-card > div:nth-of-type(2) > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "Energía vital",
+            "fontPx": 26,
+            "time": 4.75,
+            "seconds": 2.75
+          },
+          {
+            "selector": "#s2-card > div:nth-of-type(2) > div:nth-of-type(1) > span:nth-of-type(2)",
+            "text": "64%",
+            "fontPx": 26,
+            "time": 4.75,
+            "seconds": 2.75
+          },
+          {
+            "selector": "#s2-card > div:nth-of-type(3) > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "Claridad mental",
+            "fontPx": 26,
+            "time": 4.75,
+            "seconds": 2.75
+          },
+          {
+            "selector": "#s2-card > div:nth-of-type(3) > div:nth-of-type(1) > span:nth-of-type(2)",
+            "text": "92%",
+            "fontPx": 26,
+            "time": 4.75,
+            "seconds": 2.75
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Sin ruido. Sin juicios. Un espacio visual para entender c...\" (12 words) is on screen 2.43 s (±0.01 s), under its 3.07 s floor: hold it about 0.5 s + 0.3 s a word (4.10 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Sin ruido. Sin juicios. Un espacio visual para entender cómo te sientes.",
+        "selector": "#s1-sub",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 84,
+          "y": 1171.51,
+          "width": 704.95,
+          "height": 94.67000000000007
+        },
+        "time": 1.07,
+        "words": 12,
+        "seconds": 2.43,
+        "floorSeconds": 3.075,
+        "measured": [
+          {
+            "time": 0.75,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 0.875,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 1,
+            "opacity": 0.27,
+            "heightPx": 95
+          },
+          {
+            "time": 1.125,
+            "opacity": 0.66,
+            "heightPx": 95
+          },
+          {
+            "time": 1.25,
+            "opacity": 0.92,
+            "heightPx": 95
+          },
+          {
+            "time": 1.375,
+            "opacity": 1,
+            "heightPx": 95
+          },
+          {
+            "time": 1.5,
+            "opacity": 1,
+            "heightPx": 95
+          },
+          {
+            "time": 3,
+            "opacity": 1,
+            "heightPx": 95
+          },
+          {
+            "time": 3.125,
+            "opacity": 1,
+            "heightPx": 95
+          },
+          {
+            "time": 3.25,
+            "opacity": 1,
+            "heightPx": 95
+          },
+          {
+            "time": 3.375,
+            "opacity": 0.89,
+            "heightPx": 95
+          },
+          {
+            "time": 3.5,
+            "opacity": 0.37,
+            "heightPx": 95
+          },
+          {
+            "time": 3.625,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 3.75,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Respira hondo. Estoy aquí contigo. ¿Qué es lo que más pes...\" (13 words) is on screen 2.37 s (±0.01 s), under its 3.30 s floor: hold it about 0.5 s + 0.3 s a word (4.40 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Respira hondo. Estoy aquí contigo. ¿Qué es lo que más pesa ahora mismo?",
+        "selector": "#s3-b2 > span:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 158.14,
+          "y": 1288.27,
+          "width": 643.27,
+          "height": 80
+        },
+        "time": 9.438,
+        "words": 13,
+        "seconds": 2.367,
+        "floorSeconds": 3.3,
+        "measured": [
+          {
+            "time": 9.125,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 9.25,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 9.375,
+            "opacity": 0.13,
+            "heightPx": 80
+          },
+          {
+            "time": 9.5,
+            "opacity": 0.8,
+            "heightPx": 80
+          },
+          {
+            "time": 9.625,
+            "opacity": 1,
+            "heightPx": 80
+          },
+          {
+            "time": 9.75,
+            "opacity": 1,
+            "heightPx": 80
+          },
+          {
+            "time": 9.875,
+            "opacity": 1,
+            "heightPx": 80
+          },
+          {
+            "time": 11.375,
+            "opacity": 1,
+            "heightPx": 80
+          },
+          {
+            "time": 11.5,
+            "opacity": 1,
+            "heightPx": 80
+          },
+          {
+            "time": 11.625,
+            "opacity": 0.98,
+            "heightPx": 80
+          },
+          {
+            "time": 11.75,
+            "opacity": 0.7,
+            "heightPx": 80
+          },
+          {
+            "time": 11.875,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 12,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 12.125,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "The film's last line \"moodless.vercel.app\" (3 words) is on screen 1.93 s (±0.01 s), under the 2.00 s a closing line needs: hold it about 0.5 s + 0.3 s a word and at least 2 s before the film ends; see references/motion.md.",
+        "text": "moodless.vercel.app",
+        "selector": "#s6-url",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 84,
+          "y": 1229.88,
+          "width": 329.48,
+          "height": 40
+        },
+        "time": 19.805,
+        "words": 3,
+        "seconds": 1.93,
+        "floorSeconds": 2,
+        "measured": [
+          {
+            "time": 19.5,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 19.625,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 19.75,
+            "opacity": 0.29,
+            "heightPx": 40
+          },
+          {
+            "time": 19.875,
+            "opacity": 0.69,
+            "heightPx": 40
+          },
+          {
+            "time": 20,
+            "opacity": 0.94,
+            "heightPx": 40
+          },
+          {
+            "time": 20.125,
+            "opacity": 1,
+            "heightPx": 40
+          },
+          {
+            "time": 20.25,
+            "opacity": 1,
+            "heightPx": 40
+          },
+          {
+            "time": 21.25,
+            "opacity": 1,
+            "heightPx": 40
+          },
+          {
+            "time": 21.375,
+            "opacity": 1,
+            "heightPx": 40
+          },
+          {
+            "time": 21.5,
+            "opacity": 0.98,
+            "heightPx": 40
+          },
+          {
+            "time": 21.625,
+            "opacity": 0.79,
+            "heightPx": 40
+          },
+          {
+            "time": 21.75,
+            "opacity": 0.4,
+            "heightPx": 40
+          },
+          {
+            "time": 21.875,
+            "opacity": 0.07,
+            "heightPx": 40
+          }
+        ]
+      }
+    ],
+    "enabled": true,
+    "step": 0.125,
+    "samples": 176
+  },
+  "audio": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 1,
+    "findings": [
+      {
+        "code": "audio_none",
+        "severity": "info",
+        "message": "The film has no sound: no clip in it plays audio.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0
+      }
+    ]
+  },
+  "hdr": {
+    "autoPromotion": null,
+    "inspection": "available"
+  },
+  "snapshots": {
+    "enabled": false,
+    "files": [],
+    "times": [],
+    "findingFiles": []
+  }
+}

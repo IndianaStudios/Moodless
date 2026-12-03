@@ -1,0 +1,9 @@
+name = "moodless-tts-worker"
+main = "tts-worker.js"
+compatibility_date = "2024-09-01"
+
+[ai]
+binding = "AI"
+
+[vars]
+# Si se desea un token específico o URL adicional

@@ -23,6 +23,7 @@ import {
   Pencil,
   Check,
 } from 'lucide-react';
+import IOSCollapsingHeader from './IOSCollapsingHeader';
 
 interface StatsViewProps {
   entries: MoodEntry[];
@@ -64,6 +65,7 @@ const StatsView: React.FC<StatsViewProps> = ({ entries, contextLogs = [], userId
 
   const [zoomedMoodBuddy, setZoomedMoodBuddy] = React.useState<string | null>(null);
   const [editingEntry, setEditingEntry] = useState<MoodEntry | null>(null);
+  const [scrollY, setScrollY] = useState(0);
   const [prediction, setPrediction] = React.useState<MoodPrediction | null>(null);
   const [predictionLoading, setPredictionLoading] = React.useState(false);
   const [insights, setInsights] = React.useState<InsightsData | null>(null);
@@ -221,12 +223,18 @@ const StatsView: React.FC<StatsViewProps> = ({ entries, contextLogs = [], userId
   const topInsights = insights ? insights.insights.slice(0, 3) : [];
 
   return (
-    <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col overflow-y-auto no-scrollbar px-6 pb-40 pt-16">
-      <header className="mb-7">
-        <p className="app-eyebrow mb-2">Balance</p>
-        <h2 className="app-title text-[clamp(1.75rem,5vw,2.25rem)] text-white">Estado</h2>
-        <p className="mt-1 app-text-meta">Tu balance emocional reciente</p>
-      </header>
+    <div
+      onScroll={(e) => setScrollY(e.currentTarget.scrollTop)}
+      className="mx-auto flex w-full max-w-4xl flex-1 flex-col overflow-y-auto no-scrollbar px-6 pb-40 pt-16"
+    >
+      <IOSCollapsingHeader
+        eyebrow="Balance"
+        title="Estado"
+        inlineTitle="Estado · Balance emocional"
+        subtitle="Tu balance emocional reciente"
+        scrollY={scrollY}
+        topClass="-mt-16 pt-16"
+      />
 
       {/* ── Aura registrada (editable) ─────────────────────────── */}
       {loggedToday && lastEntry && onUpdateMood && (

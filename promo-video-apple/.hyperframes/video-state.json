@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "historyId": "14d05ca9-0c2a-4d26-9b7c-d37b9cd3306d",
+  "currentRevision": null,
+  "pendingChanges": false,
+  "files": {
+    "assets/logo.jpg": {
+      "hash": "def6b6724858978b411d5f98cb0dd0339c2f64eccafd72f6a2b550557e06489c",
+      "content": "C:\\Users\\INDIANA\\.cache\\hyperframes\\history\\14d05ca9-0c2a-4d26-9b7c-d37b9cd3306d\\blobs\\de\\def6b6724858978b411d5f98cb0dd0339c2f64eccafd72f6a2b550557e06489c"
+    },
+    "index.html": {
+      "hash": "926017750173acd4eaadf4dca896fad73036229ada0a5a89ead677641f2b1e71",
+      "content": "C:\\Users\\INDIANA\\.cache\\hyperframes\\history\\14d05ca9-0c2a-4d26-9b7c-d37b9cd3306d\\blobs\\92\\926017750173acd4eaadf4dca896fad73036229ada0a5a89ead677641f2b1e71"
+    },
+    "assets/ambient-apple.wav": {
+      "hash": "28ed41dd1537edc3ffa0cbf6512b6a39013a27745e5e7f90b7deae47e2da9351",
+      "content": "C:\\Users\\INDIANA\\.cache\\hyperframes\\history\\14d05ca9-0c2a-4d26-9b7c-d37b9cd3306d\\blobs\\28\\28ed41dd1537edc3ffa0cbf6512b6a39013a27745e5e7f90b7deae47e2da9351"
+    }
+  },
+  "revisions": {},
+  "checks": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  },
+  "snapshots": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  },
+  "renders": {
+    "latest": {
+      "id": "c37472cf-33c4-46ee-820a-7cd40d311582",
+      "completedAt": 1796312421167,
+      "output": "C:\\Users\\INDIANA\\OneDrive - Educantabria\\Escritorio\\moodless---diario-visual\\promo-video-apple\\moodless-4-apple.mp4",
+      "status": "completed",
+      "revision": null
+    },
+    "retainedRevisions": []
+  },
+  "pendingArtifactCleanup": []
+}

@@ -15,10 +15,13 @@ async function runReminderTask(res: VercelResponse) {
         .where('preferences.notificationsEnabled', '==', true)
         .select('fcmTokens', 'timeZone')
         .get();
-    const today = new Date().toISOString().split('T')[0];
+    const now = new Date();
+    const today = now.toISOString().split('T')[0];
 
     let notificationsSent = 0;
     let errorsCount = 0;
+    let skippedDuplicates = 0;
+    const invalidTokens: string[] = [];
 
     for (const userDoc of usersSnapshot.docs) {
         const userData = userDoc.data();
@@ -31,23 +34,24 @@ async function runReminderTask(res: VercelResponse) {
             continue;
         }
 
+        let userHour = 0;
         try {
-            const userTimeOptions: Intl.DateTimeFormatOptions = {
+            const formatter = new Intl.DateTimeFormat('en-US', {
                 timeZone,
                 hour: 'numeric',
                 hour12: false
-            };
-            const formatter = new Intl.DateTimeFormat('en-US', userTimeOptions);
-            const userHour = parseInt(formatter.format(new Date()), 10);
-
-            if (userHour !== 14 && userHour !== 20) {
-                continue;
-            }
+            });
+            userHour = parseInt(formatter.format(now), 10);
         } catch (tzError) {
             console.warn(`Timezone inválida para usuario ${userId}: ${timeZone}`);
             continue;
         }
 
+        if (userHour !== 14 && userHour !== 20) {
+            continue;
+        }
+
+        // El usuario ya registro hoy: no insistimos.
         const entriesSnapshot = await db.collection(`users/${userId}/entries`)
             .where('date', '==', today)
             .limit(1)
@@ -55,6 +59,30 @@ async function runReminderTask(res: VercelResponse) {
 
         if (!entriesSnapshot.empty) {
             continue;
+        }
+
+        // Idempotencia: la marca se crea ANTES de enviar, para que un
+        // reintento de QStash o dos ejecuciones solapadas (cambio de hora,
+        // horario de verano) no dupliquen la notificacion. Si el envio
+        // falla, se borra la marca: es preferible reintentar que no avisar.
+        const markerId = `${userId}_${today}_${userHour}`;
+        const markerRef = db.collection('reminder_log').doc(markerId);
+        try {
+            await markerRef.create({
+                uid: userId,
+                date: today,
+                hour: userHour,
+                timeZone,
+                sentAt: now.toISOString(),
+            });
+        } catch (markerError: any) {
+            if (markerError?.code === 6 || markerError?.code === 'already-exists') {
+                skippedDuplicates++;
+                continue;
+            }
+            // Si la marca falla por otra causa, seguimos: es preferible enviar
+            // de mas que no enviar.
+            console.warn(`[daily-reminder] No se pudo marcar ${markerId}: ${markerError?.message}`);
         }
 
         try {
@@ -84,14 +112,57 @@ async function runReminderTask(res: VercelResponse) {
             notificationsSent += response.successCount;
             if (response.failureCount > 0) {
                 errorsCount += response.failureCount;
+                // Limpieza de tokens caducados: si el dispositivo ya no
+                // registra el token, FCM lo dice. Retirarlo evita que se
+                // acumulen errores de entrega y que el recordatorio deje
+                // de funcionar para ese usuario.
+                response.responses.forEach((r, i) => {
+                    const code = r.error?.code;
+                    const token = fcmTokens[i];
+                    if (token && (code === 'messaging/registration-token-not-registered'
+                        || code === 'messaging/invalid-registration-token')) {
+                        invalidTokens.push(token);
+                    }
+                });
             }
         } catch (sendError: any) {
             errorsCount++;
             console.error(`Error sending to user ${userId}:`, sendError.message);
+            // El envio fallo: se retira la marca para que un reintento pueda
+            // volver a intentarlo.
+            try {
+                await markerRef.delete();
+            } catch {
+                /* noop */
+            }
         }
     }
 
-    return res.status(200).json({ success: true, notificationsSent, errors: errorsCount });
+    // Retira los tokens invalidos de los perfiles afectados.
+    if (invalidTokens.length > 0) {
+        try {
+            const invalidSet = new Set(invalidTokens);
+            const affected = usersSnapshot.docs.filter((d: any) =>
+                ((d.data()?.fcmTokens as string[] | undefined) || []).some((t) => invalidSet.has(t))
+            );
+            for (const d of affected) {
+                const current = (d.data()?.fcmTokens as string[] | undefined) || [];
+                const kept = current.filter((t) => !invalidSet.has(t));
+                await db.collection('users').doc(d.id).update({ fcmTokens: kept });
+            }
+            console.log(`[daily-reminder] Tokens invalidos retirados: ${invalidTokens.length}`);
+        } catch (cleanupError: any) {
+            console.warn('[daily-reminder] No se pudieron limpiar tokens:', cleanupError?.message);
+        }
+    }
+
+    return res.status(200).json({
+        success: true,
+        notificationsSent,
+        errors: errorsCount,
+        skippedDuplicates,
+        usersScanned: usersSnapshot.size,
+    });
 }
 
 export const config = {

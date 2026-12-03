@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
 import { User } from '../services/authService';
 import { db, auth } from '../services/firebase';
 import { collection, limit, onSnapshot, orderBy, query, where } from 'firebase/firestore';
@@ -195,17 +196,35 @@ const SupportView: React.FC<SupportViewProps> = ({ user, onBack }) => {
       <div className="apple-tabs mb-7 w-full">
         <button
           onClick={() => { haptic('select'); setViewMode('form'); }}
-          className="apple-tab"
+          className="apple-tab relative"
           data-active={viewMode === 'form'}
         >
-          Nuevo mensaje
+          {viewMode === 'form' && (
+            <motion.span
+              layoutId="support-tab-bg"
+              className="absolute inset-0 rounded-[0.75rem]"
+              style={{ background: 'rgba(255,255,255,0.12)', boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.06), 0 2px 6px rgba(0,0,0,0.18)' }}
+              transition={{ type: 'spring', stiffness: 520, damping: 30 }}
+              aria-hidden="true"
+            />
+          )}
+          <span className="relative z-10">Nuevo mensaje</span>
         </button>
         <button
           onClick={() => { haptic('select'); setViewMode('list'); }}
-          className="apple-tab"
+          className="apple-tab relative"
           data-active={viewMode === 'list'}
         >
-          Mis tickets
+          {viewMode === 'list' && (
+            <motion.span
+              layoutId="support-tab-bg"
+              className="absolute inset-0 rounded-[0.75rem]"
+              style={{ background: 'rgba(255,255,255,0.12)', boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.06), 0 2px 6px rgba(0,0,0,0.18)' }}
+              transition={{ type: 'spring', stiffness: 520, damping: 30 }}
+              aria-hidden="true"
+            />
+          )}
+          <span className="relative z-10">Mis tickets</span>
         </button>
       </div>
 

@@ -312,17 +312,35 @@ const AdminView: React.FC<AdminViewProps> = ({ onBack }) => {
           <div className="apple-tabs mt-3 w-full">
             <button
               onClick={() => setActiveSubTab('tickets')}
-              className="apple-tab"
+              className="apple-tab relative"
               data-active={activeSubTab === 'tickets'}
             >
-              Soporte
+              {activeSubTab === 'tickets' && (
+                <motion.span
+                  layoutId="admin-tab-bg"
+                  className="absolute inset-0 rounded-[0.75rem]"
+                  style={{ background: 'rgba(255,255,255,0.12)', boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.06), 0 2px 6px rgba(0,0,0,0.18)' }}
+                  transition={{ type: 'spring', stiffness: 520, damping: 30 }}
+                  aria-hidden="true"
+                />
+              )}
+              <span className="relative z-10">Soporte</span>
             </button>
             <button
               onClick={() => setActiveSubTab('changelog')}
-              className="apple-tab"
+              className="apple-tab relative"
               data-active={activeSubTab === 'changelog'}
             >
-              Changelog
+              {activeSubTab === 'changelog' && (
+                <motion.span
+                  layoutId="admin-tab-bg"
+                  className="absolute inset-0 rounded-[0.75rem]"
+                  style={{ background: 'rgba(255,255,255,0.12)', boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.06), 0 2px 6px rgba(0,0,0,0.18)' }}
+                  transition={{ type: 'spring', stiffness: 520, damping: 30 }}
+                  aria-hidden="true"
+                />
+              )}
+              <span className="relative z-10">Changelog</span>
             </button>
           </div>
         </div>

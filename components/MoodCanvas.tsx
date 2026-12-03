@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useState, useEffect, useRef } from 'react';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { EMOTIONAL_PALETTE, haptic } from '../constants';
+import { useLensLight } from './useLensLight';
 import { MoodCategory, MoodEntry } from '../types';
 import {
   Check,
@@ -22,6 +23,7 @@ import {
   Compass,
   ShieldCheck,
   Crown,
+  Mic,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -30,6 +32,7 @@ interface MoodCanvasProps {
   onSave: (entry: Omit<MoodEntry, 'id' | 'date'>) => void;
   onUpdate?: (entryId: string, entry: Omit<MoodEntry, 'id' | 'date' | 'report'>) => Promise<void> | void;
   onOpenContextChat: () => void;
+  onOpenVoiceTherapy?: () => void;
   alreadyLogged: boolean;
   lastEntry?: MoodEntry;
   enterAsHero?: boolean;
@@ -58,6 +61,12 @@ const SAMSlider = ({
 }) => {
   const activeStep = steps[value - 1];
   const ActiveIcon = activeStep;
+  const lightRef = useLensLight<HTMLDivElement>();
+  const reduceMotion = useReducedMotion();
+  const prevValueRef = useRef(value);
+  useEffect(() => { prevValueRef.current = value; }, [value]);
+  const samDir = value - prevValueRef.current;
+  const samOrigin = samDir > 0 ? '0% 50%' : samDir < 0 ? '100% 50%' : '50% 50%';
   const HeaderLucide = HeaderIcon;
 
   return (
@@ -80,7 +89,7 @@ const SAMSlider = ({
         </div>
       </div>
 
-      <div className="app-surface-raised rounded-[1.5rem] px-3 py-4">
+      <div ref={lightRef} className="liquid-glass-surface lens-light squircle-lg px-3.5 py-4 relative overflow-hidden">
         <div className="flex items-center justify-between gap-1 sm:gap-1.5">
           {steps.map((StepIcon, idx) => {
             const v = idx + 1;
@@ -102,24 +111,34 @@ const SAMSlider = ({
                 {isActive && (
                   <motion.span
                     layoutId={`sam-active-${label}`}
-                    className="absolute inset-x-1 inset-y-0 rounded-2xl"
+                    className="absolute inset-x-1 inset-y-0 squircle rounded-2xl"
                     style={{
                       backgroundColor: `${accent}20`,
                       border: `1px solid ${accent}55`,
-                      boxShadow: `0 8px 24px ${accent}38, inset 0 1px 0 rgba(255,255,255,0.1)`,
+                      boxShadow: `0 8px 24px ${accent}38, inset 0 1px 0 rgba(255,255,255,0.12)`,
                     }}
-                    transition={{ type: 'spring', stiffness: 380, damping: 30, ease: [0.16, 1, 0.3, 1] }}
+                    transition={reduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 520, damping: 24 }}
                     aria-hidden="true"
-                  />
+                  >
+                    <motion.span
+                      key={value}
+                      aria-hidden="true"
+                      className="absolute inset-0"
+                      style={{ borderRadius: 'inherit', transformOrigin: samOrigin }}
+                      initial={reduceMotion ? false : { scaleX: 1.6, scaleY: 0.6, opacity: 0.3 }}
+                      animate={{ scaleX: 1, scaleY: 1, opacity: 1 }}
+                      transition={{ type: 'spring', stiffness: 620, damping: 19 }}
+                    />
+                  </motion.span>
                 )}
                 <motion.span
                   animate={{ width: size, height: size, opacity }}
                   transition={{ type: 'spring', stiffness: 380, damping: 26, ease: [0.16, 1, 0.3, 1] }}
-                  className={`relative z-10 flex items-center justify-center rounded-2xl ${isActive ? '' : 'bg-white/[0.025] border border-white/[0.04]'}`}
+                  className={`relative z-10 flex items-center justify-center squircle rounded-2xl transition-colors duration-200 ${isActive ? '' : 'bg-white/[0.025] border border-white/[0.045] hover:bg-white/[0.06]'}`}
                   style={isActive ? {
                     backgroundColor: `${accent}30`,
                     color: accent,
-                    border: `1px solid ${accent}55`,
+                    boxShadow: `0 0 18px ${accent}45, inset 0 1px 0 rgba(255,255,255,0.14)`,
                   } : undefined}
                 >
                   <StepIcon size={isActive ? 24 : 18} strokeWidth={isActive ? 2 : 1.7} />
@@ -159,7 +178,7 @@ const SAMSlider = ({
   );
 };
 
-const MoodCanvas: React.FC<MoodCanvasProps> = ({ userId, onSave, onUpdate, onOpenContextChat, alreadyLogged, lastEntry, enterAsHero = false }) => {
+const MoodCanvas: React.FC<MoodCanvasProps> = ({ userId, onSave, onUpdate, onOpenContextChat, onOpenVoiceTherapy, alreadyLogged, lastEntry, enterAsHero = false }) => {
   const hasCarryOver = !alreadyLogged && Boolean(lastEntry);
   const carry = lastEntry;
 
@@ -247,7 +266,7 @@ const MoodCanvas: React.FC<MoodCanvasProps> = ({ userId, onSave, onUpdate, onOpe
               transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
               aria-hidden="true"
             />
-            <div className="relative app-surface-raised flex h-24 w-24 items-center justify-center rounded-full border border-emerald-400/30">
+            <div className="relative liquid-glass-surface flex h-24 w-24 items-center justify-center rounded-full shadow-[0_8px_30px_rgba(52,199,89,0.25)]">
               <Check className="h-12 w-12 text-emerald-300" strokeWidth={2.2} />
             </div>
           </motion.div>
@@ -282,7 +301,7 @@ const MoodCanvas: React.FC<MoodCanvasProps> = ({ userId, onSave, onUpdate, onOpe
               initial={{ opacity: 0, scale: 0.92 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ delay: 0.35, type: 'spring', stiffness: 320, damping: 26, ease: [0.16, 1, 0.3, 1] }}
-              className="app-surface-raised mb-8 flex items-center gap-3 rounded-2xl px-4 py-3"
+              className="liquid-glass-surface squircle-md mb-8 flex items-center gap-3 px-4 py-3"
             >
               <div
                 className="h-11 w-11 shrink-0 rounded-xl overflow-hidden ring-1 ring-white/10"
@@ -312,7 +331,7 @@ const MoodCanvas: React.FC<MoodCanvasProps> = ({ userId, onSave, onUpdate, onOpe
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.42, duration: 0.4 }}
-            className="app-button app-button-secondary px-6 py-3 text-sm"
+            className="app-button app-button-secondary liquid-glass-interactive squircle px-6 py-3 text-sm"
           >
             <Edit2 size={14} strokeWidth={1.8} />
             Editar registro
@@ -365,7 +384,7 @@ const MoodCanvas: React.FC<MoodCanvasProps> = ({ userId, onSave, onUpdate, onOpe
               transition={{ delay: 0.05, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
               className="mb-8 flex items-center justify-between"
             >
-              <div className="flex items-center gap-2.5 rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 apple-vibrancy-soft">
+              <div className="flex items-center gap-2.5 liquid-glass-pill px-3.5 py-1.5 shadow-sm">
                 <span className="relative flex h-2 w-2">
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full opacity-60" style={{ backgroundColor: '#fbbf24' }} />
                   <span className="relative inline-flex h-2 w-2 rounded-full" style={{ backgroundColor: '#f59e0b' }} />
@@ -429,7 +448,7 @@ const MoodCanvas: React.FC<MoodCanvasProps> = ({ userId, onSave, onUpdate, onOpe
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -6 }}
                   transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-                  className="mt-4 flex items-center gap-2 rounded-full px-3 py-1"
+                  className="mt-4 flex items-center gap-2 liquid-glass-pill px-3.5 py-1 shadow-sm"
                   style={{
                     backgroundColor: `${color}14`,
                     border: `1px solid ${color}40`,
@@ -501,7 +520,7 @@ const MoodCanvas: React.FC<MoodCanvasProps> = ({ userId, onSave, onUpdate, onOpe
                 disabled={saving}
                 whileTap={{ scale: 0.985 }}
                 transition={{ type: 'spring', stiffness: 380, damping: 26 }}
-                className="app-button app-button-primary w-full py-4 text-[15px] disabled:opacity-80"
+                className="app-button app-button-primary squircle w-full py-4 text-[15px] shadow-[0_10px_32px_rgba(255,255,255,0.14)] disabled:opacity-80"
               >
                 {saving ? (
                   <>
@@ -516,14 +535,27 @@ const MoodCanvas: React.FC<MoodCanvasProps> = ({ userId, onSave, onUpdate, onOpe
                 )}
               </motion.button>
 
-              <button
-                type="button"
-                onClick={onOpenContextChat}
-                className="app-button app-button-secondary w-full py-3.5 text-sm"
-              >
-                <Sparkles size={15} strokeWidth={1.8} />
-                Cuéntame más sobre tu día
-              </button>
+              <div className="flex gap-2.5">
+                <button
+                  type="button"
+                  onClick={onOpenContextChat}
+                  className="app-button app-button-secondary liquid-glass-interactive squircle flex-1 py-3.5 text-sm"
+                >
+                  <Sparkles size={15} strokeWidth={1.8} />
+                  Cuéntame más
+                </button>
+                {onOpenVoiceTherapy && (
+                  <button
+                    type="button"
+                    onClick={onOpenVoiceTherapy}
+                    className="app-button app-button-secondary liquid-glass-interactive squircle flex-1 py-3.5 text-sm"
+                    aria-label="Hablar con el terapeuta de voz"
+                  >
+                    <Mic size={15} strokeWidth={1.9} className="text-violet-200" />
+                    Hablar
+                  </button>
+                )}
+              </div>
             </motion.div>
           </div>
 
@@ -538,13 +570,13 @@ const MoodCanvas: React.FC<MoodCanvasProps> = ({ userId, onSave, onUpdate, onOpe
                 className="pointer-events-none fixed inset-0 z-[180] flex items-center justify-center"
                 aria-live="polite"
               >
-                <div className="absolute inset-0 bg-black/30 apple-vibrancy-titanium" />
+                <div className="absolute inset-0 bg-black/40 backdrop-blur-2xl" />
                 <motion.div
                   initial={{ y: 8 }}
                   animate={{ y: 0 }}
                   exit={{ y: -8 }}
                   transition={{ type: 'spring', stiffness: 380, damping: 28, ease: [0.16, 1, 0.3, 1] }}
-                  className="relative glass-strong rounded-2xl px-6 py-4 flex items-center gap-3"
+                  className="relative liquid-glass-elevated squircle-lg px-6 py-4 flex items-center gap-3"
                 >
                   <div
                     className="flex h-9 w-9 items-center justify-center rounded-full"

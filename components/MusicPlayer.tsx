@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Play, Pause, SkipForward, SkipBack, X } from 'lucide-react';
+import { Play, Pause, FastForward, Rewind } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { YouTubeTrack } from '../services/youtubeMusicService';
+import { YouTubeTrack, cleanTrackTitle, cleanChannelTitle } from '../services/youtubeMusicService';
 import MusicPlayerExpanded from './MusicPlayerExpanded';
 
 interface MusicPlayerProps {
@@ -15,8 +15,8 @@ interface MusicPlayerProps {
   moodColor: string;
 }
 
-const formatTime = (seconds: number) => {
-  if (isNaN(seconds) || seconds === null) return '0:00';
+const formatMiniTime = (seconds: number) => {
+  if (isNaN(seconds) || seconds === null || seconds < 0) return '0:00';
   const mins = Math.floor(seconds / 60);
   const secs = Math.floor(seconds % 60);
   return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
@@ -36,6 +36,13 @@ const MusicPlayer: React.FC<MusicPlayerProps> = ({
   const [duration, setDuration] = useState(0);
   const [expanded, setExpanded] = useState(false);
   const [playerReady, setPlayerReady] = useState(false);
+  const [volume, setVolume] = useState(80);
+  // Modo de salida para animaciones tipo iOS: minimizar (hacia la mini)
+  // o cerrar del todo (hacia el nav). Se mide el rectángulo destino para
+  // que la grande sea absorbida por el elemento correspondiente.
+  const [exitMode, setExitMode] = useState<'minimize' | 'dismiss'>('minimize');
+  const [absorb, setAbsorb] = useState<{ x: number; y: number; scale: number } | null>(null);
+  const [miniAbsorb, setMiniAbsorb] = useState<{ x: number; y: number; scale: number } | null>(null);
   const playerRef = useRef<any>(null);
   const stateRef = useRef({ queue, currentIndex, isPlaying });
 
@@ -62,11 +69,65 @@ const MusicPlayer: React.FC<MusicPlayerProps> = ({
     }
   };
 
+  const measureAbsorb = (targetSelector: string, sourceSelector: string) => {
+    try {
+      const target = document.querySelector(targetSelector);
+      const source = document.querySelector(sourceSelector);
+      if (!target || !source) return null;
+      const t = target.getBoundingClientRect();
+      const s = source.getBoundingClientRect();
+      if (!s.width || !s.height) return null;
+      return {
+        x: (t.left + t.width / 2) - (s.left + s.width / 2),
+        y: (t.top + t.height / 2) - (s.top + s.height / 2),
+        scale: Math.min(0.9, Math.max(0.12, t.width / s.width)),
+      };
+    } catch {
+      return null;
+    }
+  };
+
+  const minimize = () => {
+    setAbsorb(measureAbsorb('[data-player-mini]', '[data-player-expanded]'));
+    setExitMode('minimize');
+    setExpanded(false);
+  };
+
+  const dismissAll = () => {
+    setAbsorb(measureAbsorb('nav[aria-label="Navegación principal"]', '[data-player-expanded]'));
+    setMiniAbsorb(measureAbsorb('nav[aria-label="Navegación principal"]', '[data-player-mini]'));
+    setExitMode('dismiss');
+    setExpanded(false);
+    onClose();
+  };
+
+  const handleVolumeChange = (v: number) => {
+    const next = Math.min(100, Math.max(0, Math.round(v)));
+    setVolume(next);
+    const p = playerRef.current;
+    if (p && typeof p.setVolume === 'function') {
+      try { p.setVolume(next); } catch { /* ignore */ }
+    }
+  };
+
+  useEffect(() => {
+    if (!playerReady) return;
+    const p = playerRef.current;
+    if (p && typeof p.setVolume === 'function') {
+      try { p.setVolume(volume); } catch { /* ignore */ }
+    }
+    // Solo al estar listo el reproductor
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [playerReady]);
+
   const handlePrevTrack = () => {
     if (currentTime > 3) {
-      if (playerRef.current && typeof playerRef.current.seekTo === 'function') {
-        playerRef.current.seekTo(0, true);
-        setCurrentTime(0);
+      const p = playerRef.current;
+      if (p && typeof p.seekTo === 'function') {
+        try {
+          p.seekTo(0, true);
+          setCurrentTime(0);
+        } catch { /* ignore */ }
       }
     } else if (currentIndex > 0) {
       onTrackChange(currentIndex - 1);
@@ -145,6 +206,18 @@ const MusicPlayer: React.FC<MusicPlayerProps> = ({
       return originalConsoleError(...args);
     }) as typeof console.error;
 
+    // Los avisos internos del script de YouTube llegan como errores no
+    // capturados (no pasan por console.error): se filtran por regex en
+    // fase de captura. Solo afecta a mensajes del widget; el resto intacto.
+    const onWindowError = (e: ErrorEvent) => {
+      const msg = `${e.message || ''} ${e.filename || ''}`;
+      if (ytWarningRegex.test(msg)) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+      }
+    };
+    window.addEventListener('error', onWindowError, true);
+
     const win = window as any;
     if (!win.YT) {
       const tag = document.createElement('script');
@@ -170,6 +243,7 @@ const MusicPlayer: React.FC<MusicPlayerProps> = ({
     return () => {
       window.postMessage = originalPostMessage;
       console.error = originalConsoleError;
+      window.removeEventListener('error', onWindowError, true);
       setPlayerReady(false);
       if (playerRef.current) {
         try {
@@ -248,20 +322,8 @@ const MusicPlayer: React.FC<MusicPlayerProps> = ({
     return () => clearInterval(timer);
   }, [isPlaying]);
 
-  const handleSeek = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!playerRef.current || duration === 0) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const clickX = e.clientX - rect.left;
-    const percentage = clickX / rect.width;
-    const newTime = percentage * duration;
-
-    if (playerRef.current && typeof playerRef.current.seekTo === 'function') {
-      playerRef.current.seekTo(newTime, true);
-      setCurrentTime(newTime);
-    }
-  };
-
   const progressPercent = duration > 0 ? (currentTime / duration) * 100 : 0;
+  const remainingMini = duration > 0 ? Math.max(0, duration - currentTime) : 0;
 
   if (!currentTrack) return null;
 
@@ -273,98 +335,84 @@ const MusicPlayer: React.FC<MusicPlayerProps> = ({
             key="mini-player"
             initial={{ y: 80, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
-            exit={{ y: 80, opacity: 0 }}
+            exit={miniAbsorb && exitMode === 'dismiss'
+              ? { opacity: [1, 1, 0], scale: [1, miniAbsorb.scale], x: [0, miniAbsorb.x], y: [0, miniAbsorb.y], transition: { duration: 0.4, ease: [0.16, 1, 0.3, 1], times: [0, 0.7, 1] } }
+              : exitMode === 'dismiss'
+                ? { opacity: 0, y: 120, scale: 0.95, transition: { duration: 0.3, ease: [0.16, 1, 0.3, 1] } }
+                : { y: 80, opacity: 0 }
+            }
             transition={{ type: 'spring', stiffness: 380, damping: 30, ease: [0.16, 1, 0.3, 1] }}
-        className="app-surface-raised fixed bottom-24 inset-x-0 z-40 mx-auto max-w-lg overflow-hidden rounded-2xl bg-[var(--app-bg)]/40 px-4"
-      >
-          <div
-            className="absolute inset-x-4 top-0 h-px opacity-30"
-            style={{ backgroundColor: moodColor }}
-            aria-hidden="true"
-          />
-
+            className="fixed inset-x-0 bottom-[6.5rem] z-40"
+          >
           <div id="yt-player-container" style={{ position: 'fixed', top: '-9999px', left: '-9999px', width: '1px', height: '1px', opacity: 0, pointerEvents: 'none' }} />
 
+          <div className="mx-auto max-w-lg px-2">
           <div
+            data-player-mini
             role="button"
             tabIndex={0}
             onClick={() => setExpanded(true)}
             onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setExpanded(true); } }}
-            className="w-full flex items-center gap-3 px-3 pt-3 pb-2 text-left cursor-pointer"
-            aria-label="Expandir reproductor"
+            className="relative rounded-full border border-white/12 bg-[#1c1c1e]/85 px-3.5 pb-2.5 pt-2.5 text-left shadow-[0_12px_36px_rgba(0,0,0,0.5)] backdrop-blur-2xl"
+            aria-label={`Expandir reproductor: ${cleanTrackTitle(currentTrack.title)}`}
           >
-            <div className="w-11 h-11 shrink-0 rounded-lg overflow-hidden app-surface">
+            <div className="flex cursor-pointer items-center gap-2.5">
               <img
                 src={currentTrack.thumbnail}
-                className="w-full h-full object-cover"
-                alt={currentTrack.title}
+                className="h-11 w-11 shrink-0 rounded-xl object-cover shadow-[0_2px_8px_rgba(0,0,0,0.25)]"
+                alt=""
               />
-            </div>
-
-            <div className="flex-1 min-w-0">
-              <div className="text-[13px] font-semibold text-white truncate leading-tight tracking-[-0.005em]">
-                {currentTrack.title}
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-[13px] font-semibold leading-tight text-white">
+                  {cleanTrackTitle(currentTrack.title)}
+                </p>
+                <p className="mt-0.5 truncate text-[12px] leading-tight text-white/55">
+                  {cleanChannelTitle(currentTrack.channelTitle)}
+                </p>
               </div>
-              <div className="app-text-eyebrow truncate mt-0.5">
-                {currentTrack.channelTitle}
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
                 onClick={(e) => { e.stopPropagation(); handlePrevTrack(); }}
                 disabled={currentIndex === 0 && currentTime <= 3}
-                className="h-9 w-9 rounded-full flex items-center justify-center bg-white/[0.06] text-white/65 hover:text-white hover:bg-white/[0.1] disabled:opacity-30 transition-colors"
+                className="flex h-10 w-9 shrink-0 items-center justify-center text-white/70 transition-all hover:scale-105 hover:text-white active:scale-95 disabled:opacity-30"
                 aria-label="Anterior"
               >
-                <SkipBack size={14} fill="currentColor" strokeWidth={0} />
+                <Rewind size={20} fill="currentColor" strokeWidth={0} />
               </button>
               <button
                 type="button"
                 onClick={(e) => { e.stopPropagation(); onStateChange(!isPlaying); }}
-                className="h-10 w-10 rounded-full flex items-center justify-center bg-white text-black shadow-[0_4px_18px_rgba(255,255,255,0.18)] hover:scale-105 active:scale-95 transition-transform"
+                className="flex h-10 w-10 shrink-0 items-center justify-center text-white transition-transform hover:scale-105 active:scale-95"
                 aria-label={isPlaying ? 'Pausar' : 'Reproducir'}
               >
-                {isPlaying ? <Pause size={15} fill="currentColor" strokeWidth={0} /> : <Play size={15} fill="currentColor" strokeWidth={0} className="ml-0.5" />}
+                {isPlaying ? <Pause size={26} fill="currentColor" strokeWidth={0} /> : <Play size={26} fill="currentColor" strokeWidth={0} className="ml-0.5" />}
               </button>
               <button
                 type="button"
                 onClick={(e) => { e.stopPropagation(); handleNextTrack(); }}
                 disabled={currentIndex === queue.length - 1}
-                className="h-9 w-9 rounded-full flex items-center justify-center bg-white/[0.06] text-white/65 hover:text-white hover:bg-white/[0.1] disabled:opacity-30 transition-colors"
+                className="flex h-10 w-9 shrink-0 items-center justify-center text-white/70 transition-all hover:scale-105 hover:text-white active:scale-95 disabled:opacity-30"
                 aria-label="Siguiente"
               >
-                <SkipForward size={14} fill="currentColor" strokeWidth={0} />
+                <FastForward size={20} fill="currentColor" strokeWidth={0} />
               </button>
-              <button
-                type="button"
-                onClick={(e) => { e.stopPropagation(); onClose(); }}
-                className="h-9 w-9 rounded-full flex items-center justify-center bg-white/[0.06] text-white/55 hover:text-white hover:bg-white/[0.1] transition-colors"
-                aria-label="Cerrar reproductor"
-            >
-              <X size={14} strokeWidth={1.8} />
-              </button>
+            </div>
+
+            <div className="mt-1 flex items-center gap-2" aria-hidden="true">
+              <span className="w-8 text-[11px] font-medium tabular-nums text-white/55">
+                {formatMiniTime(currentTime)}
+              </span>
+              <div className="h-[3px] flex-1 overflow-hidden rounded-full bg-white/15">
+                <div
+                  className="h-full rounded-full bg-white/60 transition-[width] duration-200"
+                  style={{ width: `${progressPercent}%` }}
+                />
+              </div>
+              <span className="w-8 text-right text-[11px] font-medium tabular-nums text-white/55">
+                -{formatMiniTime(remainingMini)}
+              </span>
             </div>
           </div>
-
-          <div className="mt-1.5 flex items-center gap-2 px-3 pb-2.5">
-            <span className="text-[9px] font-medium text-white/45 tabular-nums w-8 text-right">{formatTime(currentTime)}</span>
-            <div
-              className="flex-1 h-1 bg-white/[0.10] rounded-full cursor-pointer relative"
-              onClick={handleSeek}
-              role="slider"
-              aria-label="Progreso de reproducción"
-              aria-valuenow={Math.round(progressPercent)}
-              aria-valuemin={0}
-              aria-valuemax={100}
-            >
-              <div
-                className="h-full rounded-full transition-all duration-100"
-                style={{ width: `${progressPercent}%`, backgroundColor: moodColor, boxShadow: `0 0 6px ${moodColor}80` }}
-              />
-            </div>
-            <span className="text-[9px] font-medium text-white/45 tabular-nums w-8">{formatTime(duration)}</span>
           </div>
       </motion.div>
         )}
@@ -378,10 +426,15 @@ const MusicPlayer: React.FC<MusicPlayerProps> = ({
             isPlaying={isPlaying}
             onStateChange={onStateChange}
             onTrackChange={onTrackChange}
-            onClose={() => setExpanded(false)}
+            onClose={minimize}
             moodColor={moodColor}
             currentTime={currentTime}
             duration={duration}
+            volume={volume}
+            onVolumeChange={handleVolumeChange}
+            onDismiss={dismissAll}
+            exitMode={exitMode}
+            absorbTarget={absorb}
             onSeek={(time) => {
               if (playerRef.current && typeof playerRef.current.seekTo === 'function') {
                 playerRef.current.seekTo(time, true);

@@ -26,6 +26,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const adminApp = getFirebaseAdmin();
     const db = getFirestore(adminApp);
 
+    // Los tickets contienen informacion emocional: nunca en cache.
+    res.setHeader('Cache-Control', 'no-store');
+
     const requestedLimit = Number(req.query.limit);
     const pageSize = Number.isInteger(requestedLimit)
       ? Math.min(Math.max(requestedLimit, 1), MAX_PAGE_SIZE)
@@ -59,8 +62,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(200).json({
       tickets,
       nextCursor: ticketsSnapshot.docs.length > pageSize ? pageDocs.at(-1)?.id ?? null : null,
-    });
-  } catch (error: any) {
+    });  } catch (error: any) {
     console.error('Error fetching support tickets in API:', error);
     return res.status(500).json({ error: 'Unable to fetch support tickets' });
   }

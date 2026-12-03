@@ -1,4 +1,5 @@
 import React from 'react';
+import { useRefraction } from './useRefraction';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MoodEntry } from '../types';
 import { EMOTIONAL_PALETTE, triggerHaptic, haptic } from '../constants';
@@ -12,6 +13,7 @@ import {
   Trash2,
   Calendar,
 } from 'lucide-react';
+import LensFrame from './LensFrame';
 
 interface PeekPopContextMenuProps {
   isOpen: boolean;
@@ -32,6 +34,9 @@ export const PeekPopContextMenu: React.FC<PeekPopContextMenuProps> = ({
   onZoom,
   onDelete,
 }) => {
+  // Refracción real solo en Chromium (Safari/Firefox usan la banda estática).
+  const refractionOn = useRefraction();
+
   if (!isOpen || !entry) return null;
 
   const paletteEntry = EMOTIONAL_PALETTE.find((p) => p.category === entry.category);
@@ -65,13 +70,21 @@ export const PeekPopContextMenu: React.FC<PeekPopContextMenuProps> = ({
   return (
     <AnimatePresence>
       <div className="fixed inset-0 z-50 flex flex-col items-center justify-center p-5">
+        <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true" focusable="false">
+          <defs>
+            <filter id="peek-lens" x="-10%" y="-40%" width="120%" height="180%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.012 0.09" numOctaves="2" seed="7" result="noise" />
+              <feDisplacementMap in="SourceGraphic" in2="noise" scale="9" xChannelSelector="R" yChannelSelector="G" />
+            </filter>
+          </defs>
+        </svg>
         {/* Apple Deep Blur Backdrop */}
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
-          className="absolute inset-0 bg-black/65 backdrop-blur-xl"
+          className="absolute inset-0 app-overlay-backdrop"
           onClick={() => {
             soundEffects.play('pop');
             onClose();
@@ -84,12 +97,14 @@ export const PeekPopContextMenu: React.FC<PeekPopContextMenuProps> = ({
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.9, y: 10 }}
           transition={{ type: 'spring', stiffness: 420, damping: 28 }}
-          className="relative z-10 w-full max-w-xs rounded-3xl overflow-hidden p-5 shadow-2xl border border-white/20 select-none"
-          style={{
-            background: `linear-gradient(135deg, rgba(255,255,255,0.08) 0%, rgba(20,20,28,0.9) 100%)`,
-            boxShadow: `0 20px 50px -10px ${moodColor}33, 0 0 0 1px rgba(255,255,255,0.15)`,
-          }}
+          className={`relative z-10 w-full max-w-xs select-none ${refractionOn ? 'refraction-on' : ''}`}
         >
+          <LensFrame
+            className="squircle-lg"
+            innerClassName="liquid-glass-elevated liquid-glass-tinted overflow-hidden p-5"
+            style={{ '--mood-color': moodColor, boxShadow: `0 20px 50px -10px ${moodColor}33` } as React.CSSProperties}
+          >
+          <div className="edge-refraction" aria-hidden="true" />
           {/* Ambient Glow */}
           <div
             className="absolute -top-10 -left-10 w-36 h-36 rounded-full blur-3xl opacity-40 pointer-events-none"
@@ -132,6 +147,7 @@ export const PeekPopContextMenu: React.FC<PeekPopContextMenuProps> = ({
               </p>
             </div>
           )}
+          </LensFrame>
         </motion.div>
 
         {/* Action Menu (iOS Pop Capsule) */}
@@ -140,7 +156,7 @@ export const PeekPopContextMenu: React.FC<PeekPopContextMenuProps> = ({
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.9, y: 15 }}
           transition={{ type: 'spring', stiffness: 400, damping: 28, delay: 0.04 }}
-          className="relative z-10 mt-4 w-full max-w-xs rounded-2xl overflow-hidden bg-[#1c1c1e]/90 backdrop-blur-2xl border border-white/15 shadow-2xl divide-y divide-white/[0.08]"
+          className="relative z-10 mt-4 w-full max-w-xs squircle-lg overflow-hidden liquid-glass-elevated divide-y divide-white/[0.08]"
         >
           {/* Compartir tarjeta story */}
           <button

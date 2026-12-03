@@ -1,5 +1,7 @@
 import React, { useRef } from 'react';
 import { motion, AnimatePresence, useMotionValue, useTransform, type PanInfo } from 'framer-motion';
+import { triggerHaptic } from '../constants';
+import { ImpactStyle } from '@capacitor/haptics';
 
 interface ModalShellProps extends React.PropsWithChildren {
   open: boolean;
@@ -13,8 +15,8 @@ interface ModalShellProps extends React.PropsWithChildren {
 
 const sheetTransition = {
   type: 'spring' as const,
-  stiffness: 380,
-  damping: 30,
+  stiffness: 400,
+  damping: 32,
   mass: 1,
 };
 
@@ -23,7 +25,7 @@ const backdropTransition = {
   ease: [0.16, 1, 0.3, 1] as [number, number, number, number],
 };
 
-const SWIPE_THRESHOLD = 120;
+const SWIPE_THRESHOLD = 100;
 
 const ModalShell: React.FC<ModalShellProps> = ({
   open,
@@ -46,15 +48,15 @@ const ModalShell: React.FC<ModalShellProps> = ({
 
   const handleDragEnd = (_: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
     if (!swipeToClose) return;
-    if (variant !== 'plain') return;
-    if (info.offset.y > SWIPE_THRESHOLD || info.velocity.y > 600) {
+    if (info.offset.y > SWIPE_THRESHOLD || info.velocity.y > 450) {
+      triggerHaptic(ImpactStyle.Light);
       closeRef.current?.();
     } else {
       dragY.set(0);
     }
   };
 
-  const enableSwipe = swipeToClose && variant === 'plain';
+  const enableSwipe = swipeToClose;
 
   return (
     <AnimatePresence>
@@ -84,21 +86,21 @@ const ModalShell: React.FC<ModalShellProps> = ({
           <motion.div
             className={
               variant === 'sheet'
-                ? 'app-sheet relative max-w-md p-8 flex flex-col items-center justify-center text-center'
+                ? 'app-sheet material-thick relative max-w-md p-8 flex flex-col items-center justify-center text-center'
                 : 'relative flex flex-col items-stretch justify-start text-left w-full h-full'
             }
             style={enableSwipe ? { y: dragY, touchAction: 'pan-y' } : undefined}
             drag={enableSwipe ? 'y' : false}
-            dragConstraints={{ top: 0, bottom: 320 }}
-            dragElastic={{ top: 0, bottom: 0.4 }}
+            dragConstraints={{ top: 0, bottom: 0 }}
+            dragElastic={{ top: 0.08, bottom: 0.85 }}
             onDragEnd={enableSwipe ? handleDragEnd : undefined}
             initial={{ opacity: 0, y: 24, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 200, scale: 0.98, transition: { duration: 0.28, ease: [0.16, 1, 0.3, 1] } }}
             transition={sheetTransition}
           >
-            {variant === 'plain' && enableSwipe && (
-              <div className="app-sheet-handle pointer-events-none" aria-hidden="true" />
+            {enableSwipe && (
+              <div className="app-sheet-handle pointer-events-none mb-3 shrink-0" aria-hidden="true" />
             )}
             {children}
           </motion.div>

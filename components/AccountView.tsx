@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { User, authService } from '../services/authService';
 import { notificationService } from '../services/notificationService';
 import { MoodEntry } from '../types';
@@ -23,7 +24,15 @@ import {
   ChevronRight,
   LogOut,
   Trash2,
+  Mic,
+  Download,
+  Play,
+  Check,
+  ChevronDown,
 } from 'lucide-react';
+import { useVoiceConsent } from './useVoiceConsent';
+import VoiceConsentModal from './VoiceConsentModal';
+import { voiceTherapyService } from '../services/voiceTherapyService';
 
 interface AccountViewProps {
   user: User;
@@ -49,7 +58,52 @@ const AccountView: React.FC<AccountViewProps> = ({ user, entries, onLogout, onEd
   const [isSyncing, setIsSyncing] = useState(false);
   const [notifsEnabled, setNotifsEnabled] = useState(false);
   const [soundsEnabled, setSoundsEnabled] = useState(soundEffects.isEnabled());
+  const [voiceConsentOpen, setVoiceConsentOpen] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
+  const [selectedVoiceId, setSelectedVoiceId] = useState<string>(() => voiceTherapyService.getPreferredVoiceId());
+  const [voiceDropdownOpen, setVoiceDropdownOpen] = useState(false);
+  const [previewingVoiceId, setPreviewingVoiceId] = useState<string | null>(null);
+  const previewAudioRef = React.useRef<HTMLAudioElement | null>(null);
+  const voiceConsent = useVoiceConsent();
   const toast = useToast();
+
+  const handleSelectVoice = async (voiceId: string) => {
+    setSelectedVoiceId(voiceId);
+    voiceTherapyService.setPreferredVoiceId(voiceId);
+    haptic('select');
+    const voiceObj = Object.values(voiceTherapyService.constructor['SPANISH_SPAIN_VOICES'] || {}).find((v: any) => v.id === voiceId) as any;
+    toast.success(`Voz predeterminada: ${voiceObj?.name || 'Actualizada'}`);
+  };
+
+  const handlePreviewVoice = async (e: React.MouseEvent, voiceId: string, name: string) => {
+    e.stopPropagation();
+    haptic('select');
+
+    if (previewAudioRef.current) {
+      previewAudioRef.current.pause();
+      previewAudioRef.current = null;
+    }
+
+    if (previewingVoiceId === voiceId) {
+      setPreviewingVoiceId(null);
+      return;
+    }
+
+    try {
+      setPreviewingVoiceId(voiceId);
+      const sampleText = `Hola, soy ${name}. Estoy aquí para escucharte y acompañarte siempre que lo necesites.`;
+      const url = await voiceTherapyService.synthesizeSpeech(sampleText, voiceId);
+      const audio = new Audio(url);
+      previewAudioRef.current = audio;
+      audio.onended = () => setPreviewingVoiceId(null);
+      audio.onerror = () => setPreviewingVoiceId(null);
+      await audio.play();
+    } catch (err: any) {
+      console.warn('Error reproduciendo muestra de voz:', err);
+      setPreviewingVoiceId(null);
+      toast.error('No se pudo reproducir la muestra de audio');
+    }
+  };
 
   useEffect(() => {
     const loadPrefs = async () => {
@@ -89,6 +143,42 @@ const AccountView: React.FC<AccountViewProps> = ({ user, entries, onLogout, onEd
       toast.error(`No se pudo guardar la preferencia: ${error.message || 'Error desconocido'}.`);
     } finally {
       setIsSyncing(false);
+    }
+  };
+
+  const handleExportData = async () => {
+    setIsExporting(true);
+    try {
+      const token = await authService.getIdToken();
+      if (!token) {
+        toast.error('Tu sesión ha caducado. Vuelve a entrar para exportar tus datos.');
+        return;
+      }
+      const response = await fetch('/api/export-data', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!response.ok) {
+        const err = await response.json().catch(() => ({}));
+        throw new Error(err?.error || 'No se pudieron exportar tus datos');
+      }
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `moodless-datos-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+      haptic('success');
+      toast.success('Tus datos se han descargado');
+    } catch (error: any) {
+      console.error('Error exportando datos:', error);
+      haptic('error');
+      toast.error(error?.message || 'No se pudieron exportar tus datos.');
+    } finally {
+      setIsExporting(false);
     }
   };
 
@@ -253,12 +343,182 @@ const AccountView: React.FC<AccountViewProps> = ({ user, entries, onLogout, onEd
                   data-on={soundsEnabled}
                 />
               </div>
+              <div className="app-list-row">
+                <div className="flex items-center gap-4">
+                  <div className={`app-list-icon ${voiceConsent.granted ? 'bg-violet-500/10 text-violet-300' : 'text-white/50'}`}>
+                    <Mic size={17} strokeWidth={1.8} />
+                  </div>
+                  <div className="text-left">
+                    <span className="text-sm font-medium block">Terapeuta de voz</span>
+                    <span className="app-text-eyebrow">
+                      {voiceConsent.granted ? 'Micrófono autorizado' : 'Micrófono no autorizado'}
+                    </span>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={voiceConsent.granted}
+                  aria-label="Autorizar el uso del micrófono para el terapeuta de voz"
+                  onClick={() => {
+                    haptic('select');
+                    if (voiceConsent.granted) {
+                      voiceConsent.revoke();
+                      toast.info('Micrófono desautorizado. Puedes volver a activarlo cuando quieras.');
+                    } else {
+                      setVoiceConsentOpen(true);
+                    }
+                  }}
+                  className="switch"
+                  data-on={voiceConsent.granted}
+                />
+              </div>
+
+              {/* Selector Desplegable de Voz en Español (España) para el Terapeuta IA */}
+              <button
+                type="button"
+                onClick={() => {
+                  haptic('select');
+                  setVoiceDropdownOpen(prev => !prev);
+                }}
+                className="app-list-row"
+              >
+                <div className="flex items-center gap-4">
+                  <div className="app-list-icon bg-purple-500/10 text-purple-300">
+                    <Volume2 size={17} strokeWidth={1.8} />
+                  </div>
+                  <div className="text-left">
+                    <span className="text-sm font-medium block">Voz del Terapeuta</span>
+                    <span className="app-text-eyebrow">
+                      {(() => {
+                        const voices = Object.values(voiceTherapyService.constructor['SPANISH_SPAIN_VOICES'] || {}) as any[];
+                        const current = voices.find(v => v.id === selectedVoiceId);
+                        return current ? `${current.name} (${current.gender})` : 'Alicia (Femenina)';
+                      })()}
+                    </span>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="text-xs text-white/40 hidden sm:inline">Cambiar</span>
+                  <ChevronDown
+                    size={16}
+                    className={`apple-chevron transition-transform duration-200 ${voiceDropdownOpen ? 'rotate-180 text-purple-400' : ''}`}
+                    strokeWidth={1.8}
+                  />
+                </div>
+              </button>
+
+              <AnimatePresence initial={false}>
+                {voiceDropdownOpen && (
+                  <motion.div
+                    key="voice-dropdown-content"
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{
+                      height: 'auto',
+                      opacity: 1,
+                      transition: {
+                        height: { type: 'spring', stiffness: 350, damping: 32, mass: 0.8 },
+                        opacity: { duration: 0.2, ease: [0.32, 0.72, 0, 1] },
+                      },
+                    }}
+                    exit={{
+                      height: 0,
+                      opacity: 0,
+                      transition: {
+                        height: { duration: 0.22, ease: [0.32, 0.72, 0, 1] },
+                        opacity: { duration: 0.15 },
+                      },
+                    }}
+                    className="overflow-hidden bg-white/[0.02] border-t border-white/[0.04]"
+                  >
+                    <div className="px-5 pb-4 pt-2 space-y-2">
+                      <span className="text-[11px] text-white/40 block pb-1">
+                        Selecciona una voz de España (ejecución 100% local en tu dispositivo):
+                      </span>
+                      <div className="grid grid-cols-1 gap-1.5">
+                        {Object.values(voiceTherapyService.constructor['SPANISH_SPAIN_VOICES'] || {}).map((voice: any) => {
+                          const isSelected = selectedVoiceId === voice.id;
+                          const isPlaying = previewingVoiceId === voice.id;
+
+                          return (
+                            <motion.div
+                              key={voice.id}
+                              whileTap={{ scale: 0.985 }}
+                              onClick={() => handleSelectVoice(voice.id)}
+                              className={`flex items-center justify-between p-2.5 rounded-xl cursor-pointer transition-colors border ${
+                                isSelected
+                                  ? 'bg-purple-500/15 border-purple-500/40 text-white'
+                                  : 'bg-white/[0.03] border-white/[0.05] hover:bg-white/[0.06] text-white/80'
+                              }`}
+                            >
+                              <div className="flex items-center gap-3">
+                                <button
+                                  type="button"
+                                  onClick={(e) => handlePreviewVoice(e, voice.id, voice.name)}
+                                  className={`p-1.5 rounded-full transition-colors ${
+                                    isPlaying
+                                      ? 'bg-purple-500 text-white animate-pulse'
+                                      : 'bg-white/10 hover:bg-white/20 text-white/70'
+                                  }`}
+                                  title="Escuchar muestra"
+                                >
+                                  {isPlaying ? (
+                                    <Loader2 size={12} className="animate-spin" />
+                                  ) : (
+                                    <Play size={12} fill="currentColor" />
+                                  )}
+                                </button>
+                                <div className="text-left">
+                                  <div className="flex items-center gap-2">
+                                    <span className="text-sm font-medium">{voice.name}</span>
+                                    <span className="text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded-full bg-white/10 text-white/60">
+                                      {voice.gender}
+                                    </span>
+                                  </div>
+                                  <span className="text-xs text-white/40 block mt-0.5">
+                                    {voice.description}
+                                  </span>
+                                </div>
+                              </div>
+
+                              {isSelected && (
+                                <div className="flex items-center gap-1 text-purple-400 font-medium text-xs pr-1">
+                                  <Check size={14} strokeWidth={2.5} />
+                                  <span>Activa</span>
+                                </div>
+                              )}
+                            </motion.div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
               <button onClick={() => { haptic('select'); onEditProfile?.(); }} className="app-list-row">
                 <div className="flex items-center gap-4">
                   <div className="app-list-icon bg-blue-500/10 text-blue-300">
                     <ShieldCheck size={17} strokeWidth={1.8} />
                   </div>
                   <span className="text-sm font-medium">Información Personal</span>
+                </div>
+                <ChevronRight size={16} className="apple-chevron" strokeWidth={1.8} />
+              </button>
+              <button
+                onClick={() => { haptic('select'); handleExportData(); }}
+                disabled={isExporting}
+                className="app-list-row disabled:opacity-60"
+              >
+                <div className="flex items-center gap-4">
+                  <div className="app-list-icon bg-emerald-500/10 text-emerald-300">
+                    {isExporting ? <Loader2 size={17} className="animate-spin" /> : <Download size={17} strokeWidth={1.8} />}
+                  </div>
+                  <div className="text-left">
+                    <span className="text-sm font-medium block">Exportar mis datos</span>
+                    <span className="app-text-eyebrow">
+                      {isExporting ? 'Preparando...' : 'Archivo JSON con todo tu historial'}
+                    </span>
+                  </div>
                 </div>
                 <ChevronRight size={16} className="apple-chevron" strokeWidth={1.8} />
               </button>
@@ -362,6 +622,16 @@ const AccountView: React.FC<AccountViewProps> = ({ user, entries, onLogout, onEd
           </div>
         </div>
       </ModalShell>
+
+      <VoiceConsentModal
+        open={voiceConsentOpen}
+        onAccept={() => {
+          voiceConsent.grant();
+          setVoiceConsentOpen(false);
+          toast.success('Micrófono autorizado');
+        }}
+        onDismiss={() => setVoiceConsentOpen(false)}
+      />
     </div>
   );
 };

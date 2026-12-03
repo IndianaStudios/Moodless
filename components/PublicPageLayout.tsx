@@ -54,7 +54,7 @@ const PublicPageLayout: React.FC<PublicPageLayoutProps> = ({
       <nav
         className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${
           scrolled
-            ? 'border-b border-white/[0.06] bg-[var(--app-bg)]/70 py-4 backdrop-blur-2xl'
+            ? 'py-4 liquid-glass-surface'
             : 'border-b border-transparent bg-transparent py-6'
         }`}
         aria-label="Navegación principal"
@@ -103,7 +103,7 @@ const PublicPageLayout: React.FC<PublicPageLayoutProps> = ({
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: 'auto' }}
               exit={{ opacity: 0, height: 0 }}
-              className="mx-4 mt-3 overflow-hidden rounded-2xl border border-white/10 bg-[var(--app-surface)]/95 p-2 backdrop-blur-2xl md:hidden"
+              className="mx-4 mt-3 overflow-hidden rounded-2xl p-2 md:hidden liquid-glass-surface"
             >
               <Link
                 to="/landing"

@@ -49,8 +49,10 @@ export async function verifyAuth(req: VercelRequest): Promise<{ uid: string; ema
         try {
             adminApp = getFirebaseAdmin();
         } catch (initError: any) {
+            // El detalle va al log del servidor, nunca al cliente: puede
+            // incluir nombres de variables de entorno e internos de Firebase.
             console.error('[verifyAuth] Firebase Admin init failed:', initError?.message);
-            return { error: `Firebase Admin init failed: ${initError?.message}` };
+            return { error: 'Auth service unavailable' };
         }
 
         const decoded = await getAuth(adminApp).verifyIdToken(token);
@@ -61,7 +63,9 @@ export async function verifyAuth(req: VercelRequest): Promise<{ uid: string; ema
             authTime: decoded.auth_time,
         };
     } catch (error: any) {
+        // Igual aqui: el motivo exacto (token caducado, mal formado, etc.) se
+        // queda en el log. Al cliente solo le llega un mensaje generico.
         console.error('Auth verification failed:', error);
-        return { error: `Server Auth Error: ${error.message}` };
+        return { error: 'Invalid or expired session' };
     }
 }

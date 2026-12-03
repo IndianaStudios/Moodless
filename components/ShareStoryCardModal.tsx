@@ -1,4 +1,5 @@
-﻿import React, { useRef, useState } from 'react';
+﻿import React, { useRef, useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MoodEntry, MoodCategory } from '../types';
 import { EMOTIONAL_PALETTE, triggerHaptic, haptic } from '../constants';
@@ -117,6 +118,19 @@ export const ShareStoryCardModal: React.FC<ShareStoryCardModalProps> = ({
   const [isExporting, setIsExporting] = useState(false);
   const [copied, setCopied] = useState(false);
   const cardPreviewRef = useRef<HTMLDivElement>(null);
+  // Contenedor portal propio: se crea tras montar (body garantizado) y se
+  // limpia al desmontar. Más robusto que portar directo a document.body.
+  const [portalEl, setPortalEl] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const el = document.createElement('div');
+    el.className = 'share-story-portal';
+    document.body.appendChild(el);
+    setPortalEl(el);
+    return () => {
+      if (el.parentNode === document.body) document.body.removeChild(el);
+    };
+  }, []);
 
   if (!isOpen || !entry) return null;
 
@@ -442,16 +456,20 @@ export const ShareStoryCardModal: React.FC<ShareStoryCardModalProps> = ({
     }
   };
 
-  return (
+  // Portal a <body>: escapa del stacking context del main para quedar
+  // por encima de la barra de navegación (z-50). Sin esto el nav tapa
+  // los botones de Compartir/Guardar/Copiar.
+  if (!portalEl) return null;
+  return createPortal(
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+      <div className="fixed inset-0 z-[70] flex justify-center overflow-y-auto p-4">
         {/* Apple Deep Glass Backdrop */}
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.22 }}
-          className="absolute inset-0 bg-black/80 backdrop-blur-2xl"
+          className="fixed inset-0 bg-black/80 backdrop-blur-2xl"
           onClick={() => {
             soundEffects.play('pop');
             onClose();
@@ -464,7 +482,7 @@ export const ShareStoryCardModal: React.FC<ShareStoryCardModalProps> = ({
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.93, y: 18 }}
           transition={{ type: 'spring', stiffness: 420, damping: 30 }}
-          className="relative z-10 flex flex-col items-center max-w-sm w-full"
+          className="relative z-10 m-auto flex w-full max-w-sm flex-col items-center"
         >
           {/* Botón cerrar flotante tipo Apple */}
           <button
@@ -482,7 +500,7 @@ export const ShareStoryCardModal: React.FC<ShareStoryCardModalProps> = ({
           {/* Tarjeta Visual Estilo Apple (Proporción 9:16) */}
           <div
             ref={cardPreviewRef}
-            className="relative w-full aspect-[9/16] rounded-[2.5rem] overflow-hidden p-6 flex flex-col justify-between select-none shadow-[0_30px_70px_rgba(0,0,0,0.8),inset_0_1px_1px_rgba(255,255,255,0.25)] border border-white/20"
+            className="relative mx-auto aspect-[9/16] w-[min(100%,(100dvh-220px)*9/16)] rounded-[2.5rem] overflow-hidden p-6 flex flex-col justify-between select-none shadow-[0_30px_70px_rgba(0,0,0,0.8),inset_0_1px_1px_rgba(255,255,255,0.25)] border border-white/20"
             style={{
               background: `radial-gradient(circle at 50% 42%, ${moodColor}35 0%, rgba(6,7,11,0.95) 75%), #06070B`,
             }}
@@ -591,7 +609,8 @@ export const ShareStoryCardModal: React.FC<ShareStoryCardModalProps> = ({
           </div>
         </motion.div>
       </div>
-    </AnimatePresence>
+    </AnimatePresence>,
+    portalEl
   );
 };
 

@@ -4,7 +4,7 @@ import { MoodEntry } from '../types';
 import { EMOTIONAL_PALETTE, triggerHaptic } from '../constants';
 import { format, startOfMonth, endOfMonth, eachDayOfInterval, isSameDay } from 'date-fns';
 import { es } from 'date-fns/locale';
-import { PlusCircle, X, Sparkles, Calendar, PencilSparkles, Share2, MoreHorizontal } from 'lucide-react';
+import { PlusCircle, X, Sparkles, Calendar, PencilSparkles, Share2, MoreHorizontal, Mic } from 'lucide-react';
 import Reveal from './Reveal';
 import PullToRefresh from './PullToRefresh';
 import { db } from '../services/firebase';
@@ -15,16 +15,19 @@ import { soundEffects } from '../services/soundEffects';
 import { useToast } from './ToastProvider';
 import PeekPopContextMenu from './PeekPopContextMenu';
 import ShareStoryCardModal from './ShareStoryCardModal';
+import { voiceTherapyService } from '../services/voiceTherapyService';
+import IOSCollapsingHeader from './IOSCollapsingHeader';
 
 interface HistoryViewProps {
   entries: MoodEntry[];
   onEntriesRefresh?: (entries: MoodEntry[]) => void;
   onNavigateToLog: () => void;
-  onOpenContextChat: () => void;
+  onOpenContextChat: (entry?: MoodEntry) => void;
+  onOpenVoiceTherapy?: () => void;
   loggedToday?: boolean;
 }
 
-const HistoryView: React.FC<HistoryViewProps> = ({ entries, onEntriesRefresh, onNavigateToLog, onOpenContextChat, loggedToday = true }) => {
+const HistoryView: React.FC<HistoryViewProps> = ({ entries, onEntriesRefresh, onNavigateToLog, onOpenContextChat, onOpenVoiceTherapy, loggedToday = true }) => {
   const { today, monthStart, days } = useMemo(() => {
     const t = new Date();
     const start = startOfMonth(t);
@@ -40,7 +43,12 @@ const HistoryView: React.FC<HistoryViewProps> = ({ entries, onEntriesRefresh, on
   const [zoomedColor, setZoomedColor] = React.useState('#fff');
   const [contextMenuEntry, setContextMenuEntry] = React.useState<MoodEntry | null>(null);
   const [shareModalEntry, setShareModalEntry] = React.useState<MoodEntry | null>(null);
+  const [scrollY, setScrollY] = React.useState(0);
   const toast = useToast();
+
+  const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
+    setScrollY(e.currentTarget.scrollTop);
+  };
 
   const longPressTimerRef = React.useRef<NodeJS.Timeout | null>(null);
   const touchStartPos = React.useRef<{ x: number; y: number } | null>(null);
@@ -100,7 +108,55 @@ const HistoryView: React.FC<HistoryViewProps> = ({ entries, onEntriesRefresh, on
   };
 
   return (
-    <PullToRefresh onRefresh={handleRefresh} className="flex flex-1 flex-col overflow-y-auto no-scrollbar px-6 pb-40 pt-[max(2.25rem,env(safe-area-inset-top),2.5rem)]">
+    <PullToRefresh
+      onRefresh={handleRefresh}
+      onScroll={handleScroll}
+      className="flex flex-1 flex-col overflow-y-auto no-scrollbar px-6 pb-40 pt-[max(2.25rem,env(safe-area-inset-top),2.5rem)]"
+    >
+      <IOSCollapsingHeader
+        eyebrow="Diario"
+        title={format(today, 'MMMM yyyy', { locale: es })}
+        inlineTitle={`Diario · ${format(today, 'MMMM yyyy', { locale: es })}`}
+        subtitle="Tu mapa visual de emociones"
+        scrollY={scrollY}
+        actions={
+          <>
+            {onOpenVoiceTherapy && (
+              <motion.button
+                whileTap={{ scale: 0.9 }}
+                whileHover={{ scale: 1.05 }}
+                transition={{ type: 'spring', stiffness: 400, damping: 25 }}
+                type="button"
+                onMouseEnter={() => {
+                  voiceTherapyService.prefetchSpeech('Hola... Me alegra tenerte aquí.');
+                }}
+                onTouchStart={() => {
+                  voiceTherapyService.prefetchSpeech('Hola... Me alegra tenerte aquí.');
+                }}
+                onClick={() => { triggerHaptic(); onOpenVoiceTherapy(); }}
+                className="app-icon-button h-9 w-9 rounded-2xl border-cyan-400/25 bg-cyan-500/10 text-cyan-200 hover:bg-cyan-500/20"
+                aria-label="Abrir terapeuta de voz"
+                title="Terapeuta de voz"
+              >
+                <Mic size={17} strokeWidth={1.8} />
+              </motion.button>
+            )}
+            <motion.button
+              whileTap={{ scale: 0.9 }}
+              whileHover={{ scale: 1.05 }}
+              transition={{ type: 'spring', stiffness: 400, damping: 25 }}
+              type="button"
+              onClick={() => { triggerHaptic(); onOpenContextChat(); }}
+              className="app-icon-button h-9 w-9 rounded-2xl border-violet-400/20 bg-violet-500/10 text-violet-200 hover:bg-violet-500/15"
+              aria-label="Abrir contexto emocional"
+              title="Contexto emocional"
+            >
+              <Sparkles size={17} strokeWidth={1.8} />
+            </motion.button>
+          </>
+        }
+      />
+
       {!loggedToday && (
         <motion.button
           type="button"
@@ -126,28 +182,6 @@ const HistoryView: React.FC<HistoryViewProps> = ({ entries, onEntriesRefresh, on
           </span>
         </motion.button>
       )}
-      <Reveal>
-        <header className="mb-8 flex items-center justify-between">
-          <div>
-            <p className="app-eyebrow mb-2">Diario</p>
-            <h2 className="app-title text-[clamp(1.5rem,4vw,1.875rem)] capitalize text-white">
-              {format(today, 'MMMM yyyy', { locale: es })}
-            </h2>
-            <p className="mt-1 text-sm text-white/50">Tu mapa visual de emociones</p>
-          </div>
-          <motion.button
-            whileTap={{ scale: 0.9 }}
-            whileHover={{ scale: 1.05 }}
-            transition={{ type: 'spring', stiffness: 400, damping: 25 }}
-            type="button"
-            onClick={() => { triggerHaptic(); onOpenContextChat(); }}
-            className="app-icon-button rounded-2xl border-violet-400/20 bg-violet-500/10 text-violet-200 hover:bg-violet-500/15"
-            aria-label="Abrir contexto emocional"
-          >
-            <Sparkles size={18} strokeWidth={1.8} />
-          </motion.button>
-        </header>
-      </Reveal>
 
       <motion.div
         initial={{ opacity: 0, y: 12 }}
@@ -385,7 +419,7 @@ const HistoryView: React.FC<HistoryViewProps> = ({ entries, onEntriesRefresh, on
         entry={contextMenuEntry}
         onClose={() => setContextMenuEntry(null)}
         onShare={(entry) => setShareModalEntry(entry)}
-        onOpenContextChat={() => onOpenContextChat()}
+        onOpenContextChat={(entry) => onOpenContextChat(entry)}
         onZoom={(entry) => {
           const pal = EMOTIONAL_PALETTE.find((p) => p.category === entry.category);
           setZoomedMoodBuddy(pal?.moodBuddy || '/mascot_calm_nobg.png');

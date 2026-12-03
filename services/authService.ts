@@ -25,6 +25,15 @@ export interface User {
 }
 
 export const authService = {
+  /** Token de sesion actual, para llamar a la API que exige autenticacion. */
+  getIdToken: async (): Promise<string | null> => {
+    try {
+      return await auth.currentUser?.getIdToken() ?? null;
+    } catch {
+      return null;
+    }
+  },
+
   signup: async (name: string, email: string, pass: string, newsletterOptIn: boolean = false): Promise<User | null> => {
     try {
       const userCredential = await createUserWithEmailAndPassword(auth, email, pass);
