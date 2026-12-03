@@ -1,7 +1,25 @@
 import path from 'path';
+import { createHash } from 'crypto';
+import fs from 'fs';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
+
+// Vercel cachea los assets con hash como `immutable` durante un año. La CSP
+// viaja también en la respuesta del worker de Phonon, así que si cambia la CSP
+// y el nombre del worker no cambia, los navegadores que ya lo cachearon siguen
+// aplicando la CSP antigua y bloquean WebAssembly. Incluir un hash de la CSP en
+// el nombre del worker (y de sus assets) fuerza una URL nueva cuando la CSP
+// cambia, sin obligar a los usuarios a limpiar la caché.
+const vercelConfig = JSON.parse(
+  fs.readFileSync(path.resolve(import.meta.dirname, 'vercel.json'), 'utf8'),
+);
+const contentSecurityPolicy =
+  vercelConfig.headers
+    ?.find((rule: any) => rule.source === '/(.*)')
+    ?.headers?.find((header: any) => header.key === 'Content-Security-Policy')
+    ?.value ?? '';
+const cspVersion = createHash('sha256').update(contentSecurityPolicy).digest('hex').slice(0, 8);
 
 export default defineConfig(({ mode }) => {
   return {
@@ -52,6 +70,15 @@ export default defineConfig(({ mode }) => {
           }
         }
       }
-    }
+    },
+    worker: {
+      rollupOptions: {
+        output: {
+          entryFileNames: `assets/[name]-[hash]-csp${cspVersion}.js`,
+          chunkFileNames: `assets/[name]-[hash]-csp${cspVersion}.js`,
+          assetFileNames: `assets/[name]-[hash]-csp${cspVersion}[extname]`,
+        },
+      },
+    },
   };
 });
