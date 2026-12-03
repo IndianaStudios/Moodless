@@ -2,9 +2,9 @@ import type { VercelRequest, VercelResponse } from '@vercel/node';
 import nodemailer from 'nodemailer';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { escapeHtml } from './_utils/escapeHtml.js';
-import { checkRateLimit } from './_utils/rateLimit.js';
-import { getFirebaseAdmin } from './_utils/verifyAuth.js';
+import { escapeHtml } from '../_utils/escapeHtml.js';
+import { checkRateLimit } from '../_utils/rateLimit.js';
+import { getFirebaseAdmin } from '../_utils/verifyAuth.js';
 import { getAuth } from 'firebase-admin/auth';
 
 const LOGO_PATH = join(process.cwd(), 'public', 'logo.jpg');

@@ -1,7 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { getFirestore, FieldValue, Transaction } from 'firebase-admin/firestore';
-import { getFirebaseAdmin, verifyAuth } from './_utils/verifyAuth.js';
-import { checkRateLimit } from './_utils/rateLimit.js';
+import { getFirebaseAdmin, verifyAuth } from '../_utils/verifyAuth.js';
+import { checkRateLimit } from '../_utils/rateLimit.js';
 
 type SupportCategory = 'bug' | 'suggestion' | 'help' | 'other';
 

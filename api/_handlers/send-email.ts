@@ -3,9 +3,9 @@ import nodemailer from 'nodemailer';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import sharp from 'sharp';
-import { getFirebaseAdmin, verifyAuth } from './_utils/verifyAuth.js';
-import { escapeHtml } from './_utils/escapeHtml.js';
-import { checkRateLimit } from './_utils/rateLimit.js';
+import { getFirebaseAdmin, verifyAuth } from '../_utils/verifyAuth.js';
+import { escapeHtml } from '../_utils/escapeHtml.js';
+import { checkRateLimit } from '../_utils/rateLimit.js';
 import { getFirestore } from 'firebase-admin/firestore';
 
 const ADMIN_EMAIL = 'indianasainzpalacios@gmail.com';

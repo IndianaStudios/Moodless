@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { getFirebaseAdmin, verifyAuth } from './_utils/verifyAuth.js';
-import { isAdmin } from './_utils/isAdmin.js';
+import { getFirebaseAdmin, verifyAuth } from '../_utils/verifyAuth.js';
+import { isAdmin } from '../_utils/isAdmin.js';
 import { getFirestore } from 'firebase-admin/firestore';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {

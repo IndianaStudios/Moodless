@@ -1,6 +1,34 @@
 {
   "rewrites": [
     {
+      "source": "/api/create-ticket",
+      "destination": "/api/support?action=create-ticket"
+    },
+    {
+      "source": "/api/get-support-tickets",
+      "destination": "/api/support?action=get-support-tickets"
+    },
+    {
+      "source": "/api/send-email",
+      "destination": "/api/support?action=send-email"
+    },
+    {
+      "source": "/api/send-reply",
+      "destination": "/api/support?action=send-reply"
+    },
+    {
+      "source": "/api/send-reset",
+      "destination": "/api/support?action=send-reset"
+    },
+    {
+      "source": "/api/send-welcome",
+      "destination": "/api/support?action=send-welcome"
+    },
+    {
+      "source": "/api/update-ticket-status",
+      "destination": "/api/support?action=update-ticket-status"
+    },
+    {
       "source": "/app",
       "destination": "/index.html"
     },

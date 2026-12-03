@@ -32,7 +32,7 @@ import {
 } from 'lucide-react';
 import { useVoiceConsent } from './useVoiceConsent';
 import VoiceConsentModal from './VoiceConsentModal';
-import { voiceTherapyService } from '../services/voiceTherapyService';
+import { voiceTherapyService, VoiceTherapyService } from '../services/voiceTherapyService';
 
 interface AccountViewProps {
   user: User;
@@ -71,7 +71,7 @@ const AccountView: React.FC<AccountViewProps> = ({ user, entries, onLogout, onEd
     setSelectedVoiceId(voiceId);
     voiceTherapyService.setPreferredVoiceId(voiceId);
     haptic('select');
-    const voiceObj = Object.values(voiceTherapyService.constructor['SPANISH_SPAIN_VOICES'] || {}).find((v: any) => v.id === voiceId) as any;
+    const voiceObj = Object.values(VoiceTherapyService.SPANISH_SPAIN_VOICES || {}).find((v: any) => v.id === voiceId) as any;
     toast.success(`Voz predeterminada: ${voiceObj?.name || 'Actualizada'}`);
   };
 
@@ -391,7 +391,7 @@ const AccountView: React.FC<AccountViewProps> = ({ user, entries, onLogout, onEd
                     <span className="text-sm font-medium block">Voz del Terapeuta</span>
                     <span className="app-text-eyebrow">
                       {(() => {
-                        const voices = Object.values(voiceTherapyService.constructor['SPANISH_SPAIN_VOICES'] || {}) as any[];
+                        const voices = Object.values(VoiceTherapyService.SPANISH_SPAIN_VOICES || {}) as any[];
                         const current = voices.find(v => v.id === selectedVoiceId);
                         return current ? `${current.name} (${current.gender})` : 'Alicia (Femenina)';
                       })()}
@@ -436,7 +436,7 @@ const AccountView: React.FC<AccountViewProps> = ({ user, entries, onLogout, onEd
                         Selecciona una voz de España (ejecución 100% local en tu dispositivo):
                       </span>
                       <div className="grid grid-cols-1 gap-1.5">
-                        {Object.values(voiceTherapyService.constructor['SPANISH_SPAIN_VOICES'] || {}).map((voice: any) => {
+                        {Object.values(VoiceTherapyService.SPANISH_SPAIN_VOICES || {}).map((voice: any) => {
                           const isSelected = selectedVoiceId === voice.id;
                           const isPlaying = previewingVoiceId === voice.id;
 

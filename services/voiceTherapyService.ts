@@ -5,7 +5,7 @@ export interface DialogueTurn {
   text: string;
 }
 
-class VoiceTherapyService {
+export class VoiceTherapyService {
   private mediaRecorder: MediaRecorder | null = null;
   private audioChunks: Blob[] = [];
   private audioStream: MediaStream | null = null;

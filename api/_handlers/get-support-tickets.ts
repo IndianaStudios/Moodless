@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { getFirebaseAdmin, verifyAuth } from './_utils/verifyAuth.js';
-import { isAdmin } from './_utils/isAdmin.js';
+import { getFirebaseAdmin, verifyAuth } from '../_utils/verifyAuth.js';
+import { isAdmin } from '../_utils/isAdmin.js';
 import { getFirestore, QueryDocumentSnapshot } from 'firebase-admin/firestore';
 
 const DEFAULT_PAGE_SIZE = 50;

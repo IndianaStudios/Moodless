@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { getFirestore } from 'firebase-admin/firestore';
+import { getFirestore, type QueryDocumentSnapshot } from 'firebase-admin/firestore';
 import { getFirebaseAdmin, verifyAuth } from './_utils/verifyAuth.js';
 import { checkRateLimit } from './_utils/rateLimit.js';
 
@@ -82,12 +82,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const data: Record<string, unknown> = {};
     for (const name of USER_SUBCOLLECTIONS) {
       const snap = await db.collection('users').doc(uid).collection(name).get();
-      data[name] = snap.docs.map((d) => ({ id: d.id, ...(serialize(d.data()) as Record<string, unknown>) }));
+      data[name] = snap.docs.map((d: QueryDocumentSnapshot) => ({ id: d.id, ...(serialize(d.data()) as Record<string, unknown>) }));
     }
 
     // Tickets de soporte: los guarda la API, no el cliente.
     const ticketsSnap = await db.collection('support_tickets').where('userId', '==', uid).get();
-    const tickets = ticketsSnap.docs.map((d) => ({
+    const tickets = ticketsSnap.docs.map((d: QueryDocumentSnapshot) => ({
       id: d.id,
       ...(serialize(d.data()) as Record<string, unknown>),
     }));

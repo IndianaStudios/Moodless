@@ -2,9 +2,9 @@ import type { VercelRequest, VercelResponse } from '@vercel/node';
 import nodemailer from 'nodemailer';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { verifyAuth } from './_utils/verifyAuth.js';
-import { escapeHtml } from './_utils/escapeHtml.js';
-import { checkRateLimit } from './_utils/rateLimit.js';
+import { verifyAuth } from '../_utils/verifyAuth.js';
+import { escapeHtml } from '../_utils/escapeHtml.js';
+import { checkRateLimit } from '../_utils/rateLimit.js';
 
 const LOGO_PATH = join(process.cwd(), 'public', 'logo.jpg');
 let _logoBuffer: Buffer | null = null;
@@ -96,7 +96,7 @@ function buildReplyHtml(userName: string, ticketId: string, status: string, admi
     </div>`;
 }
 
-import { isAdmin } from './_utils/isAdmin.js';
+import { isAdmin } from '../_utils/isAdmin.js';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'POST') {
