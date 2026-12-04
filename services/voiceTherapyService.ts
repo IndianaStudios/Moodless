@@ -26,6 +26,15 @@ export class VoiceTherapyService {
   public async startRecording(onVolumeChange?: (vol: number) => void): Promise<void> {
     this.audioChunks = [];
 
+    // En contextos no seguros (HTTP) el navegador oculta mediaDevices y el
+    // error nativo sería un TypeError poco claro para el usuario.
+    if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
+      throw new Error('El micrófono necesita una conexión segura (HTTPS) o la app instalada.');
+    }
+    if (typeof MediaRecorder === 'undefined') {
+      throw new Error('Este navegador no permite grabar audio.');
+    }
+
     const stream = await navigator.mediaDevices.getUserMedia({
       audio: {
         echoCancellation: true,
@@ -40,6 +49,11 @@ export class VoiceTherapyService {
       const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
       if (AudioCtx) {
         this.audioCtx = new AudioCtx();
+        // En iOS el contexto puede arrancar suspendido tras el await de
+        // getUserMedia; reanudarlo hace que el visualizador de volumen funcione.
+        if (this.audioCtx.state === 'suspended') {
+          this.audioCtx.resume().catch(() => {});
+        }
         const source = this.audioCtx.createMediaStreamSource(stream);
         this.analyser = this.audioCtx.createAnalyser();
         this.analyser.fftSize = 64;

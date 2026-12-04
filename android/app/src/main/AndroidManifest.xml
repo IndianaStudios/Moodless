@@ -38,4 +38,11 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Terapeuta de voz: el WebView pide AUDIO_CAPTURE y Capacitor lo
+         traduce a estos permisos en tiempo de ejecución. Sin declararlos
+         aquí Android deniega el micrófono y getUserMedia falla. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
 </manifest>

@@ -375,6 +375,26 @@
     100% { transform: scale(1.18); opacity: 0; }
   }
 
+  /* ── Tarjeta del terapeuta de voz (material Apple oscuro) ─────────────
+     Las superficies glass estándar son casi transparentes (≈9,5% de
+     blanco). Sobre el fondo negro eso hacía que la tarjeta se viera como
+     un cristal vacío. Este material le da cuerpo de hoja iOS: base oscura
+     con un velo violeta muy sutil, blur profundo y borde especular. */
+  .voice-therapy-card {
+    background-color: rgba(17, 15, 27, 0.8);
+    background-image:
+      radial-gradient(130% 90% at 50% -10%, rgba(167, 139, 250, 0.18) 0%, rgba(167, 139, 250, 0) 60%),
+      linear-gradient(165deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.035) 45%, rgba(255, 255, 255, 0.015) 100%);
+    backdrop-filter: blur(44px) saturate(190%) brightness(1.05);
+    -webkit-backdrop-filter: blur(44px) saturate(190%) brightness(1.05);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow:
+      0 32px 90px rgba(0, 0, 0, 0.62),
+      0 8px 28px rgba(0, 0, 0, 0.35),
+      inset 0 1px 0 rgba(255, 255, 255, 0.16),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.3);
+  }
+
   /* ── Edge lens frame (piezas hero flotantes: nav, mini-player, peek) ──
      Anillo especular de 1px como fondo real (padding-box) en blanco puro neutral:
      sigue cualquier border-radius con geometría exacta, sin máscaras ni artefactos en esquinas.

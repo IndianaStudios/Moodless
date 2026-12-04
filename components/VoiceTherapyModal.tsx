@@ -22,6 +22,7 @@ import { useToast } from './ToastProvider';
 import { detectCrisis, CRISIS_SPOKEN_MESSAGE } from '../services/crisisDetection';
 import { useVoiceConsent } from './useVoiceConsent';
 import VoiceConsentModal from './VoiceConsentModal';
+import MicrophonePermissionModal from './MicrophonePermissionModal';
 import CrisisSupportModal from './CrisisSupportModal';
 
 interface VoiceTherapyModalProps {
@@ -50,6 +51,7 @@ export const VoiceTherapyModal: React.FC<VoiceTherapyModalProps> = ({
   const [autoListen, setAutoListen] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
   const [consentOpen, setConsentOpen] = useState(false);
+  const [micPermissionOpen, setMicPermissionOpen] = useState(false);
   const [crisisOpen, setCrisisOpen] = useState(false);
   const [crisisReason, setCrisisReason] = useState<'detected' | 'manual'>('manual');
   const consent = useVoiceConsent();
@@ -61,6 +63,7 @@ export const VoiceTherapyModal: React.FC<VoiceTherapyModalProps> = ({
   const animFrameRef = useRef<number | null>(null);
   const currentSpeakIdRef = useRef<number>(0);
   const hasSpokenGreetingRef = useRef<boolean>(false);
+  const startingRecordingRef = useRef<boolean>(false);
 
   const dragY = useMotionValue(0);
   const backdropOpacity = useTransform(dragY, [0, 240], [1, 0]);
@@ -97,6 +100,8 @@ export const VoiceTherapyModal: React.FC<VoiceTherapyModalProps> = ({
       }
     } else {
       hasSpokenGreetingRef.current = false;
+      // Invalida cualquier locución en vuelo para que no arranque después.
+      currentSpeakIdRef.current += 1;
       stopCurrentAudio();
       voiceTherapyService.cancelRecording();
       setVoiceState('idle');
@@ -108,6 +113,7 @@ export const VoiceTherapyModal: React.FC<VoiceTherapyModalProps> = ({
     }
 
     return () => {
+      currentSpeakIdRef.current += 1;
       stopCurrentAudio();
       voiceTherapyService.cancelRecording();
       if (audioCtxRef.current && audioCtxRef.current.state !== 'closed') {
@@ -131,6 +137,20 @@ export const VoiceTherapyModal: React.FC<VoiceTherapyModalProps> = ({
       cancelAnimationFrame(animFrameRef.current);
       animFrameRef.current = null;
     }
+  };
+
+  /**
+   * Descarta la locución actual y cualquier síntesis pendiente.
+   *
+   * En el móvil el saludo inicial puede tardar varios segundos (el modelo
+   * TTS se carga on-device). Si la persona toca el micrófono mientras
+   * tanto, debe poder hablar de inmediato en lugar de esperar a que
+   * termine una locución que ya no le interesa.
+   */
+  const cancelSpeech = () => {
+    currentSpeakIdRef.current += 1;
+    stopCurrentAudio();
+    setVolumeLevel(0);
   };
 
   /**
@@ -270,13 +290,20 @@ export const VoiceTherapyModal: React.FC<VoiceTherapyModalProps> = ({
   /**
    * Inicia la grabación del micrófono del usuario.
    */
-  const handleStartListening = async () => {
+  const handleStartListening = async (consentJustGranted = false) => {
     // Sin consentimiento explicito no se toca el microfono.
-    if (!consent.granted) {
+    if (!consent.granted && !consentJustGranted) {
       setConsentOpen(true);
       return;
     }
-    stopCurrentAudio();
+    // Evita abrir dos capturas si se pulsa dos veces mientras el sistema
+    // muestra el diálogo de permisos.
+    if (startingRecordingRef.current) return;
+    startingRecordingRef.current = true;
+
+    // Interrumpe el saludo o cualquier locución pendiente: el usuario
+    // quiere hablar ya, no esperar a que termine la síntesis.
+    cancelSpeech();
     soundEffects.play('tap');
     haptic('tap');
 
@@ -287,8 +314,23 @@ export const VoiceTherapyModal: React.FC<VoiceTherapyModalProps> = ({
       setVoiceState('listening');
     } catch (err: any) {
       console.error('Error starting mic:', err);
-      toast.error('No se pudo acceder al micrófono');
+      const name = err?.name;
+      if (name === 'NotAllowedError') {
+        // El navegador ya no volverá a mostrar su aviso por su cuenta:
+        // abrimos la guía con los pasos para desbloquearlo.
+        setMicPermissionOpen(true);
+      } else if (name === 'SecurityError') {
+        toast.error('El micrófono necesita una conexión segura (HTTPS).');
+      } else if (name === 'NotFoundError') {
+        toast.error('No se encontró ningún micrófono en este dispositivo.');
+      } else if (name === 'NotReadableError') {
+        toast.error('El micrófono está ocupado por otra aplicación.');
+      } else {
+        toast.error(err?.message || 'No se pudo acceder al micrófono');
+      }
       setVoiceState('idle');
+    } finally {
+      startingRecordingRef.current = false;
     }
   };
 
@@ -363,7 +405,12 @@ export const VoiceTherapyModal: React.FC<VoiceTherapyModalProps> = ({
   const toggleListening = () => {
     if (voiceState === 'listening') {
       handleStopListening();
-    } else if (voiceState === 'idle' || voiceState === 'speaking') {
+      return;
+    }
+    // 'synthesizing' también debe poder interrumpirse: en móvil el saludo
+    // inicial puede tardar varios segundos y el botón parecía muerto.
+    // 'transcribing' y 'thinking' siguen bloqueados (el botón está disabled).
+    if (voiceState !== 'transcribing' && voiceState !== 'thinking') {
       handleStartListening();
     }
   };
@@ -402,7 +449,7 @@ export const VoiceTherapyModal: React.FC<VoiceTherapyModalProps> = ({
           dragConstraints={{ top: 0, bottom: 0 }}
           dragElastic={{ top: 0.08, bottom: 0.85 }}
           onDragEnd={handleDragEnd}
-          className={`relative z-10 flex flex-col items-center justify-between w-full max-w-md h-[85vh] max-h-[720px] squircle-xl liquid-glass-elevated p-6 overflow-hidden select-none ${refractionOn ? 'refraction-on' : ''}`}
+          className={`voice-therapy-card relative z-10 flex flex-col items-center justify-between w-full max-w-md h-[85vh] max-h-[720px] squircle-xl liquid-glass-elevated p-6 overflow-hidden select-none ${refractionOn ? 'refraction-on' : ''}`}
         >
           <div className="app-sheet-handle pointer-events-none mb-2 shrink-0" aria-hidden="true" />
           <div className="edge-refraction" aria-hidden="true" />
@@ -752,9 +799,20 @@ export const VoiceTherapyModal: React.FC<VoiceTherapyModalProps> = ({
       onAccept={() => {
         consent.grant();
         setConsentOpen(false);
-        setTimeout(() => handleStartListening(), 120);
+        // Llamada directa (sin setTimeout) para conservar el gesto de usuario
+        // que iOS exige al solicitar permiso de micrófono.
+        void handleStartListening(true);
       }}
       onDismiss={() => setConsentOpen(false)}
+    />
+
+    <MicrophonePermissionModal
+      open={micPermissionOpen}
+      onClose={() => setMicPermissionOpen(false)}
+      onRetry={() => {
+        setMicPermissionOpen(false);
+        void handleStartListening();
+      }}
     />
 
     <CrisisSupportModal
