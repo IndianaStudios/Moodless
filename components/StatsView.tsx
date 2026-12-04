@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback } from 'react';
+import React, { useState, useMemo, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MoodEntry } from '../types';
 import { EMOTIONAL_PALETTE, triggerHaptic } from '../constants';
@@ -65,7 +65,7 @@ const StatsView: React.FC<StatsViewProps> = ({ entries, contextLogs = [], userId
 
   const [zoomedMoodBuddy, setZoomedMoodBuddy] = React.useState<string | null>(null);
   const [editingEntry, setEditingEntry] = useState<MoodEntry | null>(null);
-  const [scrollY, setScrollY] = useState(0);
+  const scrollRef = useRef<HTMLDivElement | null>(null);
   const [prediction, setPrediction] = React.useState<MoodPrediction | null>(null);
   const [predictionLoading, setPredictionLoading] = React.useState(false);
   const [insights, setInsights] = React.useState<InsightsData | null>(null);
@@ -224,7 +224,7 @@ const StatsView: React.FC<StatsViewProps> = ({ entries, contextLogs = [], userId
 
   return (
     <div
-      onScroll={(e) => setScrollY(e.currentTarget.scrollTop)}
+      ref={scrollRef}
       className="mx-auto flex w-full max-w-4xl flex-1 flex-col overflow-y-auto no-scrollbar px-6 pb-40 pt-16"
     >
       <IOSCollapsingHeader
@@ -232,7 +232,7 @@ const StatsView: React.FC<StatsViewProps> = ({ entries, contextLogs = [], userId
         title="Estado"
         inlineTitle="Estado · Balance emocional"
         subtitle="Tu balance emocional reciente"
-        scrollY={scrollY}
+        scrollRef={scrollRef}
         topClass="-mt-16 pt-16"
       />
 
@@ -401,7 +401,7 @@ const StatsView: React.FC<StatsViewProps> = ({ entries, contextLogs = [], userId
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.24 }}
-            className="fixed inset-0 z-[200] flex items-end sm:items-center justify-center bg-black/55 backdrop-blur-sm"
+            className="fixed inset-0 z-[200] flex items-end sm:items-center justify-center bg-black/75"
             onClick={() => setEditingEntry(null)}
             role="dialog"
             aria-modal="true"

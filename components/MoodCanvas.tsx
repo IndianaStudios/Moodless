@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { EMOTIONAL_PALETTE, haptic } from '../constants';
 import { useLensLight } from './useLensLight';
+import { usePerformanceMode } from './usePerformanceMode';
 import { MoodCategory, MoodEntry } from '../types';
 import {
   Check,
@@ -191,6 +192,8 @@ const MoodCanvas: React.FC<MoodCanvasProps> = ({ userId, onSave, onUpdate, onOpe
   const [detectedCategory, setDetectedCategory] = useState<MoodCategory>(MoodCategory.NEUTRAL);
   const [saving, setSaving] = useState(false);
   const [savedFlash, setSavedFlash] = useState(false);
+  const performanceMode = usePerformanceMode();
+  const lowPerformance = performanceMode === 'low';
 
   useEffect(() => {
     let cat = MoodCategory.NEUTRAL;
@@ -262,8 +265,8 @@ const MoodCanvas: React.FC<MoodCanvasProps> = ({ userId, onSave, onUpdate, onOpe
             <motion.div
               className="absolute inset-0 rounded-full blur-2xl opacity-50"
               style={{ backgroundColor: lastEntry?.color || '#34c759' }}
-              animate={{ scale: [1, 1.18, 1], opacity: [0.35, 0.55, 0.35] }}
-              transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
+              animate={lowPerformance ? { scale: 1, opacity: 0.4 } : { scale: [1, 1.18, 1], opacity: [0.35, 0.55, 0.35] }}
+              transition={lowPerformance ? { duration: 0 } : { duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
               aria-hidden="true"
             />
             <div className="relative liquid-glass-surface flex h-24 w-24 items-center justify-center rounded-full shadow-[0_8px_30px_rgba(52,199,89,0.25)]">
@@ -423,8 +426,8 @@ const MoodCanvas: React.FC<MoodCanvasProps> = ({ userId, onSave, onUpdate, onOpe
                 <motion.div
                   className="absolute inset-[-22px] rounded-full blur-2xl opacity-30"
                   style={{ backgroundColor: color }}
-                  animate={{ scale: [1, 1.08, 1], opacity: [0.22, 0.4, 0.22] }}
-                  transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+                  animate={lowPerformance ? { scale: 1, opacity: 0.3 } : { scale: [1, 1.08, 1], opacity: [0.22, 0.4, 0.22] }}
+                  transition={lowPerformance ? { duration: 0 } : { duration: 4, repeat: Infinity, ease: 'easeInOut' }}
                   aria-hidden="true"
                 />
                 <AnimatePresence mode="wait">
@@ -570,7 +573,7 @@ const MoodCanvas: React.FC<MoodCanvasProps> = ({ userId, onSave, onUpdate, onOpe
                 className="pointer-events-none fixed inset-0 z-[180] flex items-center justify-center"
                 aria-live="polite"
               >
-                <div className="absolute inset-0 bg-black/40 backdrop-blur-2xl" />
+                <div className="absolute inset-0 bg-black/55" />
                 <motion.div
                   initial={{ y: 8 }}
                   animate={{ y: 0 }}

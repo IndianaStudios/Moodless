@@ -19,6 +19,7 @@ export function useLensLight<T extends HTMLElement>() {
       /* matchMedia no disponible: seguir igualmente */
     }
     if (reduced) return;
+    if (document.documentElement.dataset.perf === 'low') return;
 
     let tx = 50;
     let ty = 0;
@@ -30,6 +31,16 @@ export function useLensLight<T extends HTMLElement>() {
     const ambient =
       typeof window.matchMedia === 'function' &&
       window.matchMedia('(hover: none)').matches;
+
+    // El giroscopio hacía que cada inclinación del móvil (incluido el propio
+    // gesto de scroll) disparara varios rAF y repintara superficies glass.
+    // En táctil solo conservamos la luz que sigue al dedo.
+    const canTilt =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+    const lowPerformance = () =>
+      document.documentElement.dataset.perf === 'low';
 
     const paint = () => {
       el.style.setProperty('--lx', `${cx.toFixed(1)}%`);
@@ -55,6 +66,7 @@ export function useLensLight<T extends HTMLElement>() {
     };
 
     const setTarget = (clientX: number, clientY: number) => {
+      if (lowPerformance()) return;
       const r = el.getBoundingClientRect();
       if (r.width <= 0 || r.height <= 0) return;
       tx = ((clientX - r.left) / r.width) * 100;
@@ -80,6 +92,7 @@ export function useLensLight<T extends HTMLElement>() {
     let lastBeta = 0;
 
     const onTilt = (e: DeviceOrientationEvent) => {
+      if (lowPerformance()) return;
       if (document.hidden) return;
       if (e.gamma == null || e.beta == null) return;
 
@@ -123,8 +136,10 @@ export function useLensLight<T extends HTMLElement>() {
     el.addEventListener('pointerdown', onMove);
     el.addEventListener('pointerleave', hide);
     el.addEventListener('pointercancel', hide);
-    window.addEventListener('deviceorientation', onTilt);
-    window.addEventListener('pointerdown', requestTilt);
+    if (canTilt) {
+      window.addEventListener('deviceorientation', onTilt);
+      window.addEventListener('pointerdown', requestTilt);
+    }
     return () => {
       cancelAnimationFrame(raf);
       running = false;
@@ -132,8 +147,10 @@ export function useLensLight<T extends HTMLElement>() {
       el.removeEventListener('pointerdown', onMove);
       el.removeEventListener('pointerleave', hide);
       el.removeEventListener('pointercancel', hide);
-      window.removeEventListener('deviceorientation', onTilt);
-      window.removeEventListener('pointerdown', requestTilt);
+      if (canTilt) {
+        window.removeEventListener('deviceorientation', onTilt);
+        window.removeEventListener('pointerdown', requestTilt);
+      }
     };
   }, []);
 

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { motion, useMotionValue, useTransform, useSpring, type PanInfo } from 'framer-motion';
 import { ArrowDown, Loader2 } from 'lucide-react';
 
@@ -9,6 +9,8 @@ interface PullToRefreshProps {
   threshold?: number;
   disabled?: boolean;
   onScroll?: React.UIEventHandler<HTMLDivElement>;
+  /** Ref opcional al contenedor con scroll, para cabeceras que lo observan. */
+  containerRef?: React.RefObject<HTMLDivElement | null>;
 }
 
 const PullToRefresh: React.FC<PullToRefreshProps> = ({
@@ -18,8 +20,9 @@ const PullToRefresh: React.FC<PullToRefreshProps> = ({
   threshold = 80,
   disabled = false,
   onScroll,
+  containerRef,
 }) => {
-  const containerRef = useRef<HTMLDivElement>(null);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
   const startYRef = useRef<number | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [armed, setArmed] = useState(false);
@@ -29,9 +32,17 @@ const PullToRefresh: React.FC<PullToRefreshProps> = ({
   const spinnerScale = useTransform(springY, [0, threshold], [0.6, 1]);
   const arrowRotate = useTransform(springY, [0, threshold], [0, 180]);
 
+  const setContainerNode = useCallback(
+    (node: HTMLDivElement | null) => {
+      scrollContainerRef.current = node;
+      if (containerRef) containerRef.current = node;
+    },
+    [containerRef]
+  );
+
   const handleTouchStart = (e: TouchEvent) => {
     if (disabled || isRefreshing) return;
-    const el = containerRef.current;
+    const el = scrollContainerRef.current;
     if (!el) return;
     if (el.scrollTop > 0) {
       startYRef.current = null;
@@ -73,7 +84,7 @@ const PullToRefresh: React.FC<PullToRefreshProps> = ({
   };
 
   useEffect(() => {
-    const el = containerRef.current;
+    const el = scrollContainerRef.current;
     if (!el || disabled) return;
     el.addEventListener('touchstart', handleTouchStart, { passive: true });
     el.addEventListener('touchmove', handleTouchMove, { passive: true });
@@ -89,7 +100,7 @@ const PullToRefresh: React.FC<PullToRefreshProps> = ({
 
   return (
     <div
-      ref={containerRef}
+      ref={setContainerNode}
       onScroll={onScroll}
       className={`relative ${className}`}
       style={{ touchAction: disabled ? undefined : 'pan-y' }}

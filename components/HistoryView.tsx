@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MoodEntry } from '../types';
 import { EMOTIONAL_PALETTE, triggerHaptic } from '../constants';
-import { format, startOfMonth, endOfMonth, eachDayOfInterval, isSameDay } from 'date-fns';
+import { format, startOfMonth, endOfMonth, eachDayOfInterval } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { PlusCircle, X, Sparkles, Calendar, PencilSparkles, Share2, MoreHorizontal, Mic } from 'lucide-react';
 import Reveal from './Reveal';
@@ -43,12 +43,35 @@ const HistoryView: React.FC<HistoryViewProps> = ({ entries, onEntriesRefresh, on
   const [zoomedColor, setZoomedColor] = React.useState('#fff');
   const [contextMenuEntry, setContextMenuEntry] = React.useState<MoodEntry | null>(null);
   const [shareModalEntry, setShareModalEntry] = React.useState<MoodEntry | null>(null);
-  const [scrollY, setScrollY] = React.useState(0);
+  const scrollContainerRef = React.useRef<HTMLDivElement | null>(null);
   const toast = useToast();
 
-  const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
-    setScrollY(e.currentTarget.scrollTop);
-  };
+  /**
+   * Índice fecha → entrada. Antes se recorrían todas las entradas y se
+   * parseaban fechas dentro de cada una de las ~31 celdas del calendario.
+   */
+  const entryByDate = useMemo(() => {
+    const map = new Map<string, MoodEntry>();
+    if (!Array.isArray(entries)) return map;
+    for (const entry of entries) {
+      if (!entry?.date) continue;
+      try {
+        const parsed = new Date(
+          entry.date.includes('T') ? entry.date : `${entry.date}T12:00:00`
+        );
+        if (!Number.isNaN(parsed.getTime())) {
+          const key = format(parsed, 'yyyy-MM-dd');
+          // Las entradas llegan de más reciente a más antigua: se conserva la
+          // primera del día para mantener el mismo criterio que el `find`
+          // anterior cuando había varias entradas en la misma fecha.
+          if (!map.has(key)) map.set(key, entry);
+        }
+      } catch {
+        /* fecha inválida: se ignora */
+      }
+    }
+    return map;
+  }, [entries]);
 
   const longPressTimerRef = React.useRef<NodeJS.Timeout | null>(null);
   const touchStartPos = React.useRef<{ x: number; y: number } | null>(null);
@@ -110,7 +133,7 @@ const HistoryView: React.FC<HistoryViewProps> = ({ entries, onEntriesRefresh, on
   return (
     <PullToRefresh
       onRefresh={handleRefresh}
-      onScroll={handleScroll}
+      containerRef={scrollContainerRef}
       className="flex flex-1 flex-col overflow-y-auto no-scrollbar px-6 pb-40 pt-[max(2.25rem,env(safe-area-inset-top),2.5rem)]"
     >
       <IOSCollapsingHeader
@@ -118,7 +141,7 @@ const HistoryView: React.FC<HistoryViewProps> = ({ entries, onEntriesRefresh, on
         title={format(today, 'MMMM yyyy', { locale: es })}
         inlineTitle={`Diario · ${format(today, 'MMMM yyyy', { locale: es })}`}
         subtitle="Tu mapa visual de emociones"
-        scrollY={scrollY}
+        scrollRef={scrollContainerRef}
         actions={
           <>
             {onOpenVoiceTherapy && (
@@ -198,15 +221,7 @@ const HistoryView: React.FC<HistoryViewProps> = ({ entries, onEntriesRefresh, on
           <div key={`empty-${i}`} />
         ))}
         {days.map((day, idx) => {
-          const entry = Array.isArray(entries) ? entries.find(e => {
-            if (!e?.date) return false;
-            try {
-              const parsed = new Date(e.date.includes('T') ? e.date : `${e.date}T12:00:00`);
-              return isSameDay(parsed, day);
-            } catch {
-              return false;
-            }
-          }) : null;
+          const entry = entryByDate.get(format(day, 'yyyy-MM-dd')) ?? null;
           const paletteEntry = entry ? EMOTIONAL_PALETTE.find(p => p.category === entry.category) : null;
           const moodBuddy = paletteEntry?.moodBuddy || '/mascot_calm_nobg.png';
 
@@ -216,7 +231,7 @@ const HistoryView: React.FC<HistoryViewProps> = ({ entries, onEntriesRefresh, on
               initial={{ opacity: 0, scale: 0.8 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ type: 'spring', stiffness: 380, damping: 26, delay: idx * 0.008, ease: [0.16, 1, 0.3, 1] }}
-              className="app-surface-raised aspect-square rounded-xl flex items-center justify-center relative overflow-hidden transition-all"
+              className="app-surface aspect-square rounded-xl flex items-center justify-center relative overflow-hidden transition-all"
               style={entry ? { backgroundColor: entry.color, opacity: 0.25 + (entry.intensity * 0.5) } : {}}
             >
               {entry && (
@@ -254,7 +269,7 @@ const HistoryView: React.FC<HistoryViewProps> = ({ entries, onEntriesRefresh, on
         })}
       </motion.div>
 
-      <div className="space-y-4">
+      <div className="space-y-4 app-history-list">
         <h3 className="app-eyebrow">Recientes</h3>
 
         {entries.length === 0 ? (

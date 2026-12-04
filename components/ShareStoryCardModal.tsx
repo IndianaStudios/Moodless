@@ -469,7 +469,7 @@ export const ShareStoryCardModal: React.FC<ShareStoryCardModalProps> = ({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.22 }}
-          className="fixed inset-0 bg-black/80 backdrop-blur-2xl"
+          className="fixed inset-0 bg-black/85"
           onClick={() => {
             soundEffects.play('pop');
             onClose();

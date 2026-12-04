@@ -512,23 +512,35 @@
     content: '';
     position: absolute;
     border-radius: 999px;
-    filter: blur(120px);
+    /* Radial gradients en lugar de `filter: blur(120px)`: el resultado visual
+       es prácticamente el mismo sobre negro y no obliga a la GPU a desenfocar
+       dos capas gigantes en cada pantalla. */
   }
 
   .app-ambient::before {
     top: -12%;
     left: -18%;
-    width: 28rem;
-    height: 28rem;
-    background: rgba(139, 92, 246, 0.14);
+    width: 34rem;
+    height: 34rem;
+    background: radial-gradient(
+      circle,
+      rgba(139, 92, 246, 0.2) 0%,
+      rgba(139, 92, 246, 0.08) 38%,
+      transparent 70%
+    );
   }
 
   .app-ambient::after {
     right: -16%;
     bottom: 8%;
-    width: 24rem;
-    height: 24rem;
-    background: rgba(45, 212, 191, 0.08);
+    width: 30rem;
+    height: 30rem;
+    background: radial-gradient(
+      circle,
+      rgba(45, 212, 191, 0.12) 0%,
+      rgba(45, 212, 191, 0.05) 40%,
+      transparent 70%
+    );
   }
 
   .app-screen {
@@ -615,11 +627,12 @@
     border-radius: var(--squircle-radius-md);
     -webkit-corner-smoothing: continuous;
     corner-shape: squircle;
-    background: linear-gradient(160deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.018));
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.062), rgba(255, 255, 255, 0.022));
     border: 1px solid rgba(255, 255, 255, 0.09);
     box-shadow: var(--shadow-md), inset 0 1px 0 rgba(255, 255, 255, 0.075);
-    backdrop-filter: var(--glass-1);
-    -webkit-backdrop-filter: var(--glass-1);
+    /* Sin backdrop-filter a propósito: esta superficie se repite en listas y
+       calendarios. Desenfocar decenas de capas a la vez hunde la GPU en
+       móviles de gama media/baja. El cristal se reserva para hero y modales. */
   }
 
   .app-button {
@@ -834,9 +847,9 @@
   .app-overlay-backdrop {
     position: absolute;
     inset: 0;
-    background: rgba(0, 0, 0, 0.42);
-    backdrop-filter: blur(28px) saturate(180%);
-    -webkit-backdrop-filter: blur(28px) saturate(180%);
+    background: rgba(0, 0, 0, 0.72);
+    /* El fondo ya es negro: desenfocar toda la pantalla cuesta mucho en móvil
+       y apenas aporta. El cristal se queda en la tarjeta del modal. */
   }
 
   .app-card-overlay {
@@ -1423,10 +1436,18 @@
   .liquid-glass-surface,
   .app-card,
   .app-sheet,
-  .app-nav,
+  .app-nav {
+    background: #111115 !important;
+    border-color: rgba(255, 255, 255, 0.22) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6) !important;
+  }
+  /* Estas superficies pueden llevar un color inline (p. ej. las celdas del
+     calendario). Se les quita el blur sin pisar su backgroundColor. */
   .app-surface-raised,
   .app-surface {
-    background: #111115 !important;
+    background-color: #111115;
     border-color: rgba(255, 255, 255, 0.22) !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
@@ -1453,8 +1474,137 @@
   backface-visibility: hidden;
 }
 
-.app-history-list,
-.app-feed-container {
+.app-history-list > * {
   content-visibility: auto;
-  contain-intrinsic-size: 0 450px;
+  contain-intrinsic-size: auto 118px;
+}
+
+/* ==========================================================================
+   Cabecera colapsable sin re-renders de React
+   ========================================================================== */
+.ios-collapsing-bar {
+  position: sticky;
+  top: 0;
+  background: transparent;
+}
+
+.ios-collapsing-bar-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: rgba(12, 12, 14, 0.86);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  -webkit-backdrop-filter: blur(24px) saturate(190%);
+  backdrop-filter: blur(24px) saturate(190%);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 160ms var(--ease-apple);
+}
+
+.ios-collapsing-bar.is-stuck .ios-collapsing-bar-bg {
+  opacity: 1;
+  visibility: visible;
+}
+
+.ios-collapsing-inline-title {
+  opacity: var(--header-progress, 0);
+  transform: translateY(calc((1 - var(--header-progress, 0)) * 8px))
+    scale(calc(0.94 + var(--header-progress, 0) * 0.06));
+  transform-origin: left center;
+  will-change: opacity, transform;
+}
+
+/* ==========================================================================
+   Perfil de rendimiento automático para gama media/baja
+   ========================================================================== */
+html[data-perf="low"] body::after {
+  display: none !important;
+}
+
+html[data-perf="low"] .app-ambient {
+  display: none !important;
+}
+
+html[data-perf="low"] .lens-frame::after,
+html[data-perf="low"] .lens-light::after {
+  display: none !important;
+}
+
+/* Superficies: fuera el desenfoque en vivo. Los fondos siguen siendo
+   translúcidos, pero sin obligar a la GPU a leer y desenfocar lo de detrás. */
+html[data-perf="low"] .glass,
+html[data-perf="low"] .glass-strong,
+html[data-perf="low"] .glass-soft,
+html[data-perf="low"] .glass-titanium,
+html[data-perf="low"] .glass-light,
+html[data-perf="low"] .glass-light-strong,
+html[data-perf="low"] .liquid-glass-elevated,
+html[data-perf="low"] .liquid-glass-surface,
+html[data-perf="low"] .liquid-glass-pill,
+html[data-perf="low"] .app-card,
+html[data-perf="low"] .app-sheet,
+html[data-perf="low"] .app-surface-raised,
+html[data-perf="low"] .app-surface,
+html[data-perf="low"] .app-card-overlay,
+html[data-perf="low"] .voice-therapy-card,
+html[data-perf="low"] .material-thin,
+html[data-perf="low"] .material-thick,
+html[data-perf="low"] .apple-vibrancy,
+html[data-perf="low"] .apple-vibrancy-soft,
+html[data-perf="low"] .apple-vibrancy-titanium,
+html[data-perf="low"] .apple-tabs,
+html[data-perf="low"] .apple-panel,
+html[data-perf="low"] .app-toast,
+html[data-perf="low"] .app-nav,
+html[data-perf="low"] .edge-refraction,
+html[data-perf="low"] .ios-collapsing-bar-bg,
+html[data-perf="low"] .app-overlay-backdrop {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* Cualquier utilidad Tailwind de blur que quede suelta. */
+html[data-perf="low"] .backdrop-blur-sm,
+html[data-perf="low"] .backdrop-blur-md,
+html[data-perf="low"] .backdrop-blur-lg,
+html[data-perf="low"] .backdrop-blur-xl,
+html[data-perf="low"] .backdrop-blur-2xl,
+html[data-perf="low"] .backdrop-blur-3xl {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+html[data-perf="low"] .app-nav {
+  background: #111114 !important;
+}
+
+html[data-perf="low"] .liquid-glass-elevated,
+html[data-perf="low"] .liquid-glass-surface,
+html[data-perf="low"] .app-card,
+html[data-perf="low"] .app-sheet {
+  background: #111115 !important;
+}
+
+html[data-perf="low"] .voice-therapy-card {
+  background-color: rgba(17, 15, 27, 0.96) !important;
+  background-image: radial-gradient(
+    130% 90% at 50% -10%,
+    rgba(167, 139, 250, 0.16) 0%,
+    rgba(167, 139, 250, 0) 60%
+  ) !important;
+}
+
+html[data-perf="low"] .ios-collapsing-bar-bg {
+  background: rgba(12, 12, 14, 0.96);
+}
+
+/* Animaciones decorativas infinitas: se quedan quietas. */
+html[data-perf="low"] .voice-fab-ring,
+html[data-perf="low"] .apple-finale-orb,
+html[data-perf="low"] .mood-buddy-levitate,
+html[data-perf="low"] .mood-buddy-float,
+html[data-perf="low"] .good-vibes-float-up,
+html[data-perf="low"] .app-skeleton {
+  animation: none !important;
 }

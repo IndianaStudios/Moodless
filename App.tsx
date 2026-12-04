@@ -12,6 +12,7 @@ import { collection, query, getDocs, setDoc, doc, orderBy, limit, onSnapshot } f
 import { YouTubeTrack } from './services/youtubeMusicService';
 import { ToastProvider } from './components/ToastProvider';
 import LensFrame from './components/LensFrame';
+import { usePerformanceMode } from './components/usePerformanceMode';
 
 const MusicPlayer = lazy(() => import('./components/MusicPlayer'));
 const SoundtrackView = lazy(() => import('./components/SoundtrackView'));
@@ -40,34 +41,38 @@ const VoiceTherapyModal = lazy(() => import('./components/VoiceTherapyModal'));
 
 const ADMIN_EMAILS = ['indianasainzpalacios@gmail.com'];
 
-const ScreenLoader = () => (
-  <div className="app-shell flex h-screen flex-col items-center justify-center" role="status" aria-live="polite" aria-label="Cargando">
-    <div className="app-ambient" aria-hidden="true" />
-    <div className="relative z-10 flex flex-col items-center gap-6">
-      <motion.div
-        className="relative h-28 w-28"
-        animate={{ y: [0, -8, 0] }}
-        transition={{ duration: 2.4, repeat: Infinity, ease: [0.16, 1, 0.3, 1] }}
-        aria-hidden="true"
-      >
-        <div
-          className="absolute inset-[-18px] rounded-full opacity-50 blur-2xl"
-          style={{ background: 'radial-gradient(circle, #FACC15 0%, transparent 70%)' }}
-        />
-        <img
-          src="/mascot_joy_nobg.png"
-          alt=""
-          draggable={false}
-          className="relative h-full w-full object-contain drop-shadow-[0_8px_24px_rgba(250,204,21,0.35)]"
-        />
-      </motion.div>
-      <div className="text-center">
-        <p className="app-text-eyebrow tracking-[0.32em] text-white/55">Moodless</p>
-        <p className="mt-2 text-xs text-white/35">Cargando tu espacio…</p>
+const ScreenLoader = () => {
+  const lowPerformance = usePerformanceMode() === 'low';
+
+  return (
+    <div className="app-shell flex h-screen flex-col items-center justify-center" role="status" aria-live="polite" aria-label="Cargando">
+      <div className="app-ambient" aria-hidden="true" />
+      <div className="relative z-10 flex flex-col items-center gap-6">
+        <motion.div
+          className="relative h-28 w-28"
+          animate={lowPerformance ? { y: 0 } : { y: [0, -8, 0] }}
+          transition={lowPerformance ? { duration: 0 } : { duration: 2.4, repeat: Infinity, ease: [0.16, 1, 0.3, 1] }}
+          aria-hidden="true"
+        >
+          <div
+            className="absolute inset-[-18px] rounded-full opacity-50 blur-2xl"
+            style={{ background: 'radial-gradient(circle, #FACC15 0%, transparent 70%)' }}
+          />
+          <img
+            src="/mascot_joy_nobg.png"
+            alt=""
+            draggable={false}
+            className="relative h-full w-full object-contain drop-shadow-[0_8px_24px_rgba(250,204,21,0.35)]"
+          />
+        </motion.div>
+        <div className="text-center">
+          <p className="app-text-eyebrow tracking-[0.32em] text-white/55">Moodless</p>
+          <p className="mt-2 text-xs text-white/35">Cargando tu espacio…</p>
+        </div>
       </div>
     </div>
-  </div>
-);
+  );
+};
 
 const TAB_ROUTES: Record<string, string> = {
   '/app': 'LOG',
@@ -327,6 +332,8 @@ const App: React.FC = () => {
   }, [location.pathname]);
 
   const reduceMotion = useReducedMotion();
+  const performanceMode = usePerformanceMode();
+  const lightMotion = reduceMotion || performanceMode === 'low';
   const mainRef = useRef<HTMLElement>(null);
   const tabIndex = NAV_ITEMS.findIndex((i) => i.id === activeTab);
   const prevTabRef = useRef(tabIndex);
@@ -463,10 +470,10 @@ const App: React.FC = () => {
               <AnimatePresence mode="wait">
                 <motion.div
                   key={location.pathname}
-                  initial={{ opacity: 0, y: 10, scale: 0.99 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: -8, scale: 0.99 }}
-                  transition={{ type: 'spring', stiffness: 380, damping: 30, ease: [0.16, 1, 0.3, 1] }}
+                  initial={lightMotion ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.99 }}
+                  animate={lightMotion ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
+                  exit={lightMotion ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.99 }}
+                  transition={lightMotion ? { duration: 0.15, ease: 'easeOut' } : { type: 'spring', stiffness: 380, damping: 30, ease: [0.16, 1, 0.3, 1] }}
                   className="flex flex-1 flex-col"
                 >
                   <Routes location={location}>
@@ -572,7 +579,7 @@ const App: React.FC = () => {
                         <motion.span
                           layoutId="nav-pill"
                           className="app-nav-pill"
-                          transition={reduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 500, damping: 30 }}
+                          transition={lightMotion ? { duration: 0 } : { type: 'spring', stiffness: 500, damping: 30 }}
                           aria-hidden="true"
                         />
                       )}

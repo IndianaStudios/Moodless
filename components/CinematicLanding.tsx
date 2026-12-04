@@ -10,6 +10,7 @@ import {
 } from 'framer-motion';
 import type { MotionValue } from 'framer-motion';
 import RevealFromComponents from './Reveal';
+import { usePerformanceMode } from './usePerformanceMode';
 import {
   ArrowRight,
   BrainCircuit,
@@ -205,7 +206,9 @@ const EmotionOrb = ({
   className?: string;
   size?: 'md' | 'lg';
 }) => {
-  const reduceMotion = useReducedMotion();
+  const systemReduceMotion = useReducedMotion();
+  const lowPerformance = usePerformanceMode() === 'low';
+  const reduceMotion = systemReduceMotion || lowPerformance;
   const uid = React.useId().replace(/:/g, '');
   const isCapture = phase === 'capture';
   const isPatterns = phase === 'patterns';
@@ -249,7 +252,7 @@ const EmotionOrb = ({
         transition={{
           opacity: { duration: 0.7 },
           scale: { duration: 0.8, ease: [0.16, 1, 0.3, 1] },
-          rotate: { duration: 28, repeat: Infinity, ease: 'linear' },
+          rotate: reduceMotion ? { duration: 0 } : { duration: 28, repeat: Infinity, ease: 'linear' },
         }}
         style={{ width: '92%', height: '92%' }}
       />
@@ -300,11 +303,11 @@ const EmotionOrb = ({
               boxShadow: `0 0 16px ${node.color}`,
             }}
             animate={{
-              scale: isPatterns ? [0.85, 1.1, 0.95] : 0.4,
+              scale: isPatterns ? (reduceMotion ? 1 : [0.85, 1.1, 0.95]) : 0.4,
               opacity: isPatterns ? 1 : 0,
             }}
             transition={{
-              scale: { duration: 3.2, repeat: Infinity, delay: i * 0.15, ease: 'easeInOut' },
+              scale: reduceMotion ? { duration: 0 } : { duration: 3.2, repeat: Infinity, delay: i * 0.15, ease: 'easeInOut' },
               opacity: { duration: 0.5, delay: reduceMotion ? 0 : i * 0.04 },
             }}
           />
@@ -396,14 +399,18 @@ const EmotionOrb = ({
         animate={{
           opacity: isStats ? 0 : isTimeline ? 0.35 : isPatterns ? 0.55 : 1,
           scale: isRitual ? 1.12 : isCapture ? 1 : isPatterns ? 0.72 : isTimeline ? 0.55 : 0.9,
-          borderRadius: isCapture || isRitual ? ['42% 58% 63% 37%', '55% 45% 40% 60%', '42% 58% 63% 37%'] : '50%',
+          borderRadius: isCapture || isRitual
+            ? reduceMotion
+              ? '42% 58% 63% 37%'
+              : ['42% 58% 63% 37%', '55% 45% 40% 60%', '42% 58% 63% 37%']
+            : '50%',
           rotate: reduceMotion || isStats ? 0 : isCapture || isRitual ? [0, 8, -5, 0] : 0,
         }}
         transition={{
           opacity: { duration: 0.65 },
           scale: { duration: 0.85, ease: [0.16, 1, 0.3, 1] },
-          borderRadius: { duration: reduceMotion ? 0 : 8, repeat: Infinity, ease: 'easeInOut' },
-          rotate: { duration: reduceMotion ? 0 : 10, repeat: Infinity, ease: 'easeInOut' },
+          borderRadius: reduceMotion ? { duration: 0 } : { duration: 8, repeat: Infinity, ease: 'easeInOut' },
+          rotate: reduceMotion ? { duration: 0 } : { duration: 10, repeat: Infinity, ease: 'easeInOut' },
         }}
         style={{
           width: '52%',
@@ -434,7 +441,7 @@ const EmotionOrb = ({
         transition={{
           opacity: { duration: 0.55 },
           scale: { duration: 0.75, ease: [0.16, 1, 0.3, 1] },
-          y: { duration: reduceMotion ? 0 : 4.2, repeat: Infinity, ease: 'easeInOut' },
+          y: reduceMotion ? { duration: 0 } : { duration: 4.2, repeat: Infinity, ease: 'easeInOut' },
         }}
         style={{ width: size === 'lg' ? '58%' : '56%', height: size === 'lg' ? '58%' : '56%' }}
       >
@@ -527,7 +534,9 @@ const CinematicLanding: React.FC<CinematicLandingProps> = ({ onStart, isAuthenti
   const heroRef = React.useRef<HTMLElement>(null);
   const journeyRef = React.useRef<HTMLElement>(null);
   const manifestoRef = React.useRef<HTMLElement>(null);
-  const reduceMotion = useReducedMotion();
+  const systemReduceMotion = useReducedMotion();
+  const lowPerformance = usePerformanceMode() === 'low';
+  const reduceMotion = systemReduceMotion || lowPerformance;
   const [menuOpen, setMenuOpen] = useState(false);
 
   React.useEffect(() => {
